@@ -1,0 +1,5 @@
+@import url("preflight.css") layer(preflight);
+
+*:disabled {
+  opacity: 0.4;
+}
