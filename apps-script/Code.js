@@ -1,0 +1,189 @@
+/**
+ * Sync the "period" information into Google Calendar.
+ *
+ * Sheet layout expected:
+ *   period: start | end     (date cells, oldest at top, newest at bottom, format as custom date and time YYYY/MM/DD)
+ *   data:   key   | value   (PERIOD_LENGTH, CYCLE_LENGTH, HISTORY, PREDICTIONS)
+ *
+ *   - HISTORY: the latest period history
+ *   - PREDICTIONS: the PREDICTION_COUNT set of predicted future periods
+ *
+ * HISTORY / PREDICTIONS rows hold values like "YYYY/MM/DD-YYYY/MM/DD" from column B onward.
+ * Each calendar event is tagged with a private extended property named after its row
+ * (HISTORY=true or PREDICTIONS=true), and the calendar is made to mirror each row exactly.
+ */
+
+const CONFIG = {
+  CALENDAR_ID:
+    PropertiesService.getScriptProperties().getProperty("CALENDAR_ID"),
+  DATA_SHEET_NAME: "data",
+  PERIOD_SHEET_NAME: "period",
+  ACTUAL_TITLE: "🩸",
+  PREDICTED_TITLE: "😈",
+};
+
+/** Serve the Vite-built page (dist/index.html, pushed as the "index" file). */
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile("index");
+}
+
+/** Called from the page with google.script.run: the PERIOD_LENGTH value of the data sheet. */
+function getPeriodLength() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(
+    CONFIG.DATA_SHEET_NAME,
+  );
+  return Number(readValue_(sheet, "PERIOD_LENGTH"));
+}
+
+/**
+ * Write a period ("yyyy-MM-dd" strings) to the first empty row after the last filled start/end row of the period sheet,
+ * adding a row at the bottom if the sheet has none left.
+ */
+function addPeriod(start, end) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(
+    CONFIG.PERIOD_SHEET_NAME,
+  );
+
+  // Last row with anything in start or end; preformatted empty rows don't count
+  const maxRows = sheet.getMaxRows();
+  const cells = sheet.getRange(1, 1, maxRows, 2).getValues();
+  let lastFilled = 0; // 1-based, 0 = sheet is empty
+  cells.forEach((r, i) => {
+    if (r[0] !== "" || r[1] !== "") lastFilled = i + 1;
+  });
+
+  const row = lastFilled + 1;
+  if (row > maxRows) sheet.insertRowAfter(maxRows);
+  sheet.getRange(row, 1, 1, 2).setValues([[start, end]]);
+}
+
+function recordPeriod(start, end) {
+  addPeriod(start, end);
+  // Commit the write so the data sheet's HISTORY / PREDICTIONS formulas recalculate
+  // from the new row before the sync reads them
+  SpreadsheetApp.flush();
+  syncPeriodsToCalendar();
+}
+
+function syncPeriodsToCalendar() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+  if (!cal)
+    throw new Error("Calendar not found or no access: " + CONFIG.CALENDAR_ID);
+
+  const sheet = ss.getSheetByName(CONFIG.DATA_SHEET_NAME);
+  syncRow_(sheet, "HISTORY", CONFIG.ACTUAL_TITLE);
+  syncRow_(sheet, "PREDICTIONS", CONFIG.PREDICTED_TITLE);
+}
+
+function deleteAllEvents() {
+  // One page is enough, the calendar never has more than 250 events
+  const res = Calendar.Events.list(CONFIG.CALENDAR_ID);
+  const items = res.items || [];
+  items.forEach((ev) => Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id));
+  Logger.log(`Deleted ${items.length} events from ${CONFIG.CALENDAR_ID}`);
+}
+
+/**
+ * Make the events tagged `tag` match the ranges in the data row `tag`:
+ * delete events whose dates aren't in the row, create ranges with no event.
+ */
+function syncRow_(sheet, tag, title) {
+  const wanted = readRangeRow_(sheet, tag); // Map key -> {start, endExclusive}
+  const existing = listTagged_(tag); // [{id, key}]
+
+  let deleted = 0;
+  existing.forEach((ev) => {
+    if (wanted.has(ev.key)) {
+      wanted.delete(ev.key); // already on the calendar, keep it
+    } else {
+      Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id);
+      deleted++;
+    }
+  });
+
+  wanted.forEach((range) => {
+    Calendar.Events.insert(
+      {
+        summary: title,
+        start: { date: range.start },
+        end: { date: range.endExclusive }, // all-day end is exclusive
+        extendedProperties: { private: { [tag]: "true" } },
+      },
+      CONFIG.CALENDAR_ID,
+    );
+  });
+
+  Logger.log(
+    `${tag}: created ${wanted.size}, deleted ${deleted}, kept ${existing.length - deleted}`,
+  );
+}
+
+/** All events on the calendar carrying the private property `tag=true`. */
+function listTagged_(tag) {
+  // One page is enough, a tag never has more than a few dozen events
+  const res = Calendar.Events.list(CONFIG.CALENDAR_ID, {
+    privateExtendedProperty: `${tag}=true`,
+  });
+  // Only all-day events have start.date / end.date; anything else never matches a key
+  return (res.items || []).map((ev) => ({
+    id: ev.id,
+    key: `${ev.start.date}|${ev.end.date}`,
+  }));
+}
+
+/**
+ * Find the row whose column A is `key` and parse its "yyyy-MM-dd~yyyy-MM-dd" values
+ * (column B onward, blanks skipped) into Map key -> {start, endExclusive} as yyyy-MM-dd.
+ */
+function readRangeRow_(sheet, key) {
+  const rowIndex = findRow_(sheet, key);
+
+  const lastCol = sheet.getLastColumn();
+  if (lastCol < 2) return new Map();
+  const values = sheet
+    .getRange(rowIndex + 1, 2, 1, lastCol - 1)
+    .getDisplayValues()[0];
+
+  const ranges = new Map();
+  values
+    .map((v) => String(v).trim())
+    .filter((v) => v !== "")
+    .forEach((v) => {
+      const parts = v.split("~");
+      if (parts.length !== 2)
+        throw new Error(
+          `Bad ${key} value "${v}", expected yyyy-MM-dd~yyyy-MM-dd`,
+        );
+      const start = parts[0];
+      const endExclusive = nextDay_(parts[1]);
+      ranges.set(`${start}|${endExclusive}`, { start, endExclusive });
+    });
+  return ranges;
+}
+
+/** 0-based index of the row whose column A is `key`; throws if there is none. */
+function findRow_(sheet, key) {
+  const keys = sheet
+    .getRange(1, 1, sheet.getLastRow(), 1)
+    .getValues()
+    .map((r) => String(r[0]).trim());
+  const rowIndex = keys.indexOf(key);
+  if (rowIndex === -1)
+    throw new Error(
+      `"${key}" not found in column A of "${CONFIG.DATA_SHEET_NAME}"`,
+    );
+  return rowIndex;
+}
+
+/** The column B value of the row whose column A is `key`. */
+function readValue_(sheet, key) {
+  return sheet.getRange(findRow_(sheet, key) + 1, 2).getValue();
+}
+
+/** "yyyy-MM-dd" -> the following day, computed in UTC so time zones can't shift it */
+function nextDay_(iso) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
