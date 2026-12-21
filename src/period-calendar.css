@@ -1,15 +1,22 @@
 period-calendar {
-  --cal-header-height: 72px;
-  --cal-cell: calc(
-    100cqi / 7
-  ); /* one column of the 7-day grid; cells are square */
-  --cal-cell-pad: 2px; /* inside each cell: separates rows and insets the circles */
+  /* Header height (52px):
+       2 × body-compact-01-line-height   title, weekdays
+       + spacing-04                      title ↔ weekdays
+       + spacing-02                      weekdays ↔ day grid */
+  --cal-header-height: calc(
+    2 * var(--cds-body-compact-01-line-height) + var(--cds-spacing-04) +
+      var(--cds-spacing-02)
+  );
+  /* one column of the 7-day grid; cells are square */
+  --cal-cell: calc(100cqi / 7);
+  /* inside each cell: separates rows and insets the circles */
+  --cal-cell-pad: var(--cds-spacing-01);
 
   display: block;
   container-type: inline-size; /* the calendar sizes itself from its own width */
   border-radius: 36px; /* concentric: padding + a day circle's radius on a phone */
   background: var(--cds-layer-01);
-  padding: 16px;
+  padding: var(--cds-spacing-05);
 
   /* Viewport of exactly one month: header + the most rows a month can need (6) */
   .cal-viewport {
@@ -33,11 +40,10 @@ period-calendar {
     display: grid;
     position: sticky;
     top: 0;
-    align-content: end;
-    gap: 12px;
+    gap: var(--cds-spacing-04);
     z-index: 1;
     background-color: var(--cds-layer-01);
-    padding-block-end: 4px;
+    padding-block-end: var(--cds-spacing-02);
     height: var(--cal-header-height);
   }
 

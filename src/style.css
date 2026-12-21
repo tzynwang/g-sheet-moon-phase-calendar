@@ -40,18 +40,24 @@
   --cds-heading-03-line-height: 28px;
   --cds-body-compact-01-font-size: 14px;
   --cds-body-compact-01-line-height: 18px;
+  /* Carbon spacing scale: only the steps in use */
+  --cds-spacing-01: 2px; /* hairline: separates calendar rows, insets day circles */
+  --cds-spacing-02: 4px; /* tight: focus-ring inset, header gap above the day grid */
+  --cds-spacing-04: 12px; /* related items in a group: month title ↔ weekday row */
+  --cds-spacing-05: 16px; /* container inset: page gutter, calendar padding */
+  --cds-spacing-08: 40px; /* between sections: form content ↔ submit button */
 }
 
 body {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--cds-background);
-  padding: 16px;
+  padding: var(--cds-spacing-05);
   color: var(--cds-text-primary);
 
   @media (min-width: 672px) {
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    margin: 16px;
+    margin: var(--cds-spacing-05);
   }
 
   @media (min-width: 1056px) {
@@ -62,6 +68,7 @@ body {
 }
 
 h1 {
+  margin-bottom: var(--cds-spacing-08);
   font-size: var(--cds-heading-03-font-size);
   line-height: var(--cds-heading-03-line-height);
   text-align: center;
@@ -83,7 +90,7 @@ button[type="submit"] {
   transition: background-color var(--cds-duration-fast-01)
     var(--cds-easing-standard-productive);
   cursor: pointer;
-  margin-top: 40px;
+  margin-top: var(--cds-spacing-08);
   border-radius: 48px;
   background-color: var(--cds-button-primary);
   width: 100%;
