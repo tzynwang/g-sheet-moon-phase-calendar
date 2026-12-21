@@ -1,16 +1,13 @@
+import { addDays, toISODate } from "./date.js";
+import "./period-calendar.js";
+
+const calendar = document.querySelector("period-calendar");
 const start = document.getElementById("start");
 const end = document.getElementById("end");
 const form = document.querySelector("form");
-const submit = form.querySelector("button");
+const submit = form.querySelector("button[type=submit]");
 
 const DEFAULT_PERIOD_LENGTH = 7;
-
-const toDateInputValue = (date) => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-};
 
 /**
  * PERIOD_LENGTH from the data sheet via Apps Script.
@@ -25,20 +22,24 @@ const fetchPeriodLength = () =>
       .getPeriodLength();
   });
 
-const today = new Date();
-start.value = toDateInputValue(today);
-
-const setEnd = (periodLength) => {
-  const endDate = new Date(today);
-  endDate.setDate(today.getDate() + periodLength);
-  end.value = toDateInputValue(endDate);
+/** Copy the calendar's range into the hidden inputs; submit only with a full range. */
+const syncRange = (startValue, endValue) => {
+  start.value = startValue ?? "";
+  end.value = endValue ?? "";
+  submit.disabled = !startValue || !endValue;
 };
 
-// `end` and submit start disabled (see index.html) until the period length is known
+calendar.addEventListener("change", (e) =>
+  syncRange(e.detail.start, e.detail.end),
+);
+
+// Submit starts disabled (see index.html) until the period length is known
 fetchPeriodLength().then((periodLength) => {
-  setEnd(periodLength);
-  end.disabled = false;
-  submit.disabled = false;
+  const today = new Date();
+  const startValue = toISODate(today);
+  const endValue = toISODate(addDays(today, periodLength));
+  calendar.setRange(startValue, endValue);
+  syncRange(startValue, endValue);
 });
 
 /** Record the period via Apps Script: write it to the period sheet, then sync the calendar. */
@@ -62,6 +63,6 @@ form.addEventListener("submit", async (e) => {
   } catch (err) {
     alert(`Failed to save: ${err.message || err}`);
   } finally {
-    submit.disabled = false;
+    submit.disabled = !start.value || !end.value;
   }
 });
