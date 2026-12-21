@@ -35,6 +35,11 @@
   /* Carbon motion: duration-fast-01, motion(standard, productive) */
   --cds-duration-fast-01: 70ms;
   --cds-easing-standard-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
+  /* Carbon productive type tokens; heading-compact-01 = body-compact-01 at 600 */
+  --cds-heading-03-font-size: 20px;
+  --cds-heading-03-line-height: 28px;
+  --cds-body-compact-01-font-size: 14px;
+  --cds-body-compact-01-line-height: 18px;
 }
 
 body {
@@ -54,6 +59,12 @@ body {
     margin-inline: auto;
     max-width: 1024px;
   }
+}
+
+h1 {
+  font-size: var(--cds-heading-03-font-size);
+  line-height: var(--cds-heading-03-line-height);
+  text-align: center;
 }
 
 form {
@@ -78,6 +89,8 @@ button[type="submit"] {
   width: 100%;
   height: 48px;
   color: var(--cds-text-on-color);
+  font-size: var(--cds-body-compact-01-font-size);
+  line-height: var(--cds-body-compact-01-line-height);
 
   &:focus-visible {
     outline: 1px solid var(--cds-focus-inset);
