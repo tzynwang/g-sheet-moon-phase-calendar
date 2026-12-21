@@ -7,9 +7,9 @@ period-calendar {
 
   display: block;
   container-type: inline-size; /* the calendar sizes itself from its own width */
-  padding: 16px;
   border-radius: 36px; /* concentric: padding + a day circle's radius on a phone */
   background: var(--cds-layer-01);
+  padding: 16px;
 
   /* Viewport of exactly one month: header + the most rows a month can need (6) */
   .cal-viewport {
@@ -30,20 +30,20 @@ period-calendar {
   }
 
   .cal-header {
+    display: grid;
     position: sticky;
     top: 0;
-    z-index: 1;
-    display: grid;
     align-content: end;
     gap: 12px;
-    height: var(--cal-header-height);
+    z-index: 1;
     background-color: var(--cds-layer-01);
     padding-block-end: 4px;
+    height: var(--cal-header-height);
   }
 
   .cal-title {
-    font-size: 1.125rem;
     font-weight: 600;
+    font-size: 1.125rem;
     text-align: center;
   }
 
@@ -62,24 +62,24 @@ period-calendar {
   .cal-day {
     --cal-day-bg: var(--cds-layer-01); /* what the circle sits on */
     position: relative;
+    cursor: pointer;
     isolation: isolate; /* keeps ::before above the strip, below the text */
-    aspect-ratio: 1;
     padding-block: var(--cal-cell-pad);
+    aspect-ratio: 1;
     color: var(--cds-text-primary);
     font-size: clamp(0.8125rem, 4cqi, 1rem);
-    cursor: pointer;
 
     /* A circle inside the block padding: ::before is the fill, ::after the ring */
     &::before,
     &::after {
-      content: "";
       position: absolute;
       inset-block: var(--cal-cell-pad);
       left: 50%;
       translate: -50% 0;
-      aspect-ratio: 1;
       border-radius: 50%;
+      aspect-ratio: 1;
       pointer-events: none;
+      content: "";
     }
 
     &::before {

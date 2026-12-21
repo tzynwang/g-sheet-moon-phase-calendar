@@ -69,15 +69,15 @@ form {
 }
 
 button[type="submit"] {
-  margin-top: 40px;
-  border-radius: 48px;
-  width: 100%;
-  height: 48px;
-  background-color: var(--cds-button-primary);
-  color: var(--cds-text-on-color);
-  cursor: pointer;
   transition: background-color var(--cds-duration-fast-01)
     var(--cds-easing-standard-productive);
+  cursor: pointer;
+  margin-top: 40px;
+  border-radius: 48px;
+  background-color: var(--cds-button-primary);
+  width: 100%;
+  height: 48px;
+  color: var(--cds-text-on-color);
 
   &:focus-visible {
     outline: 1px solid var(--cds-focus-inset);
@@ -94,8 +94,8 @@ button[type="submit"] {
   }
 
   &:disabled {
+    cursor: not-allowed;
     background-color: var(--cds-button-disabled);
     color: var(--cds-text-on-color-disabled);
-    cursor: not-allowed;
   }
 }

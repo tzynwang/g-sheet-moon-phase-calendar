@@ -11,8 +11,8 @@
 ::file-selector-button {
   box-sizing: border-box; /* 1 */
   margin: 0; /* 2 */
-  padding: 0; /* 2 */
   border: 0 solid; /* 3 */
+  padding: 0; /* 2 */
 }
 
 /*
@@ -27,11 +27,11 @@ html,
 :host {
   line-height: 1.5; /* 1 */
   -webkit-text-size-adjust: 100%; /* 2 */
-  tab-size: 4; /* 3 */
   font-family:
     BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
     Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji"; /* 4 */
+  tab-size: 4; /* 3 */
   -webkit-tap-highlight-color: transparent; /* 5 */
 }
 
@@ -42,9 +42,9 @@ html,
 */
 
 hr {
+  border-top-width: 1px; /* 3 */
   height: 0; /* 1 */
   color: inherit; /* 2 */
-  border-top-width: 1px; /* 3 */
 }
 
 /*
@@ -57,8 +57,8 @@ h3,
 h4,
 h5,
 h6 {
-  font-size: inherit;
   font-weight: inherit;
+  font-size: inherit;
 }
 
 /*
@@ -130,14 +130,14 @@ select,
 optgroup,
 textarea,
 ::file-selector-button {
-  font: inherit; /* 1 */
-  font-feature-settings: inherit; /* 1 */
-  font-variation-settings: inherit; /* 1 */
-  letter-spacing: inherit; /* 1 */
-  color: inherit; /* 1 */
+  opacity: 1; /* 4 */
   border-radius: 0; /* 2 */
   background-color: transparent; /* 3 */
-  opacity: 1; /* 4 */
+  color: inherit; /* 1 */
+  font: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
 }
 
 /*
