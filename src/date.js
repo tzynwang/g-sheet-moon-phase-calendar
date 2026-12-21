@@ -8,12 +8,6 @@ export const toISODate = (date) => {
   return `${y}-${m}-${d}`;
 };
 
-/** "yyyy-MM-dd" -> Date at local midnight */
-export const parseISODate = (str) => {
-  const [y, m, d] = str.split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
-
 /** A new Date `n` days after `date` */
 export const addDays = (date, n) => {
   const next = new Date(date);
