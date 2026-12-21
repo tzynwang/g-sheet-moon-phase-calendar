@@ -1,7 +1,7 @@
 /** Date helpers. All work in local time, so time zones can't shift a date. */
 
 /** Date -> "yyyy-MM-dd" */
-export const toISODate = (date) => {
+export const formatYMD = (date) => {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");

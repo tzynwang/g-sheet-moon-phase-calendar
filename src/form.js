@@ -1,4 +1,4 @@
-import { addDays, toISODate } from "./date.js";
+import { addDays, formatYMD } from "./date.js";
 import "./period-calendar.js";
 
 const calendar = document.querySelector("period-calendar");
@@ -36,8 +36,8 @@ calendar.addEventListener("change", (e) =>
 // Submit starts disabled (see index.html) until the period length is known
 fetchPeriodLength().then((periodLength) => {
   const today = new Date();
-  const startValue = toISODate(today);
-  const endValue = toISODate(addDays(today, periodLength));
+  const startValue = formatYMD(today);
+  const endValue = formatYMD(addDays(today, periodLength));
   calendar.setRange(startValue, endValue);
   syncRange(startValue, endValue);
 });

@@ -1,6 +1,6 @@
 import "./period-calendar.css";
 
-import { toISODate } from "./date.js";
+import { formatYMD } from "./date.js";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -30,7 +30,7 @@ class PeriodCalendar extends HTMLElement {
 
   connectedCallback() {
     const now = new Date();
-    this.today = toISODate(now);
+    this.today = formatYMD(now);
     this.months = [
       new Date(now.getFullYear(), now.getMonth(), 1),
       new Date(now.getFullYear(), now.getMonth() + 1, 1),
@@ -108,7 +108,7 @@ class PeriodCalendar extends HTMLElement {
 
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     for (let d = 1; d <= daysInMonth; d++) {
-      const date = toISODate(new Date(year, month, d));
+      const date = formatYMD(new Date(year, month, d));
       const button = el("button", "cal-day", d);
       button.type = "button";
       button.dataset.date = date;
