@@ -2,7 +2,13 @@ import "./period-calendar.css";
 
 import { formatYMD } from "./date.js";
 
-const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
+const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
+/** Month header text, e.g. "Dec 2026"; built once since formatters are costly to create */
+const MONTH_TITLE_FORMAT = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+});
 
 /** Element with optional class and text */
 const el = (tag, className, text) => {
@@ -96,7 +102,7 @@ class PeriodCalendar extends HTMLElement {
 
     // Sticky within its own month: the next month's header pushes it away
     const header = el("header", "cal-header");
-    header.append(el("h2", "cal-title", `${year}年${month + 1}月`));
+    header.append(el("h2", "cal-title", MONTH_TITLE_FORMAT.format(first)));
     const weekdays = el("div", "cal-weekdays");
     weekdays.append(...WEEKDAYS.map((w) => el("span", null, w)));
     header.append(weekdays);
