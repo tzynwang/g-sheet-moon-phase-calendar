@@ -5,4 +5,5 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 export default defineConfig({
   publicDir: "apps-script",
   plugins: [viteSingleFile()],
+  server: { host: true },
 });
