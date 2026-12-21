@@ -1,9 +1,5 @@
 @import url("preflight.css") layer(preflight);
 
-*:disabled {
-  opacity: 0.4;
-}
-
 :root {
   color-scheme: light dark;
   --cds-background: light-dark(#fbf7f3, #1c1714);
@@ -98,7 +94,6 @@ button[type="submit"] {
   }
 
   &:disabled {
-    opacity: 1;
     background-color: var(--cds-button-disabled);
     color: var(--cds-text-on-color-disabled);
     cursor: not-allowed;
