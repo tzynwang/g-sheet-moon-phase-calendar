@@ -93,22 +93,22 @@ class PeriodCalendar extends HTMLElement {
     this.days[now.getDate() - 1].toggleAttribute("data-today", true);
   }
 
-  #buildMonth(first) {
-    const year = first.getFullYear();
-    const month = first.getMonth();
+  #buildMonth(monthDate) {
+    const year = monthDate.getFullYear();
+    const month = monthDate.getMonth();
 
     const section = el("section", "cal-month");
 
     // Sticky within its own month: the next month's header pushes it away
     const header = el("header", "cal-header");
-    header.append(el("h2", "cal-title", MONTH_TITLE_FORMAT.format(first)));
+    header.append(el("h2", "cal-title", MONTH_TITLE_FORMAT.format(monthDate)));
     const weekdays = el("div", "cal-weekdays");
     weekdays.append(...WEEKDAYS.map((w) => el("span", null, w)));
     header.append(weekdays);
     section.append(header);
 
     const grid = el("div", "cal-grid");
-    const offset = (first.getDay() + 6) % 7; // Monday first
+    const offset = (monthDate.getDay() + 6) % 7; // Monday first
     for (let i = 0; i < offset; i++) grid.append(el("span", "cal-pad"));
 
     const daysInMonth = new Date(year, month + 1, 0).getDate();
