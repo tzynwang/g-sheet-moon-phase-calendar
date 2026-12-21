@@ -18,6 +18,14 @@ const el = (tag, className, text) => {
   return node;
 };
 
+/** Next {start, end} after clicking `date`: a new pair starts once the last one is complete */
+const nextRange = ({ start, end }, date) => {
+  if (start === null || end !== null) return { start: date, end: null };
+  // ISO strings compare in date order
+  if (date < start) return { start: date, end: start };
+  return { start, end: date };
+};
+
 /**
  * <period-calendar>: a date range picker showing the current and next month, stacked.
  *
@@ -29,23 +37,18 @@ const el = (tag, className, text) => {
  * Each click starts a new pair: the first click sets start, the second sets end
  * (swapped if earlier than start). Fires `change` with detail {start, end}
  * ("yyyy-MM-dd" strings, end null while pending) after every click.
+ *
+ * The days are built once on connect; later changes only toggle their data-attributes,
+ * so scroll position and focus survive a click.
  */
 class PeriodCalendar extends HTMLElement {
   start = null;
   end = null;
 
   connectedCallback() {
-    const now = new Date();
-    this.today = formatYMD(now);
-    this.months = [
-      new Date(now.getFullYear(), now.getMonth(), 1),
-      new Date(now.getFullYear(), now.getMonth() + 1, 1),
-    ];
-    // Kept across renders so a click doesn't reset the scroll position
-    this.viewport = el("div", "cal-viewport");
-    this.replaceChildren(this.viewport);
+    this.#build();
     this.addEventListener("click", this.#onClick);
-    this.#render();
+    this.#paint();
   }
 
   disconnectedCallback() {
@@ -56,26 +59,15 @@ class PeriodCalendar extends HTMLElement {
   setRange(start, end) {
     this.start = start;
     this.end = end;
-    if (this.isConnected) this.#render();
+    if (this.isConnected) this.#paint();
   }
 
   #onClick = (e) => {
     const day = e.target.closest(".cal-day");
     if (!day) return;
-    const date = day.dataset.date;
 
-    if (this.start === null || this.end !== null) {
-      this.start = date;
-      this.end = null;
-    } else if (date < this.start) {
-      // ISO strings compare in date order
-      this.end = this.start;
-      this.start = date;
-    } else {
-      this.end = date;
-    }
-
-    this.#render();
+    Object.assign(this, nextRange(this, day.dataset.date));
+    this.#paint();
     this.dispatchEvent(
       new CustomEvent("change", {
         detail: { start: this.start, end: this.end },
@@ -84,17 +76,24 @@ class PeriodCalendar extends HTMLElement {
     );
   };
 
-  #render() {
-    this.toggleAttribute(
-      "data-pending",
-      this.start !== null && this.end === null,
-    );
-    this.viewport.replaceChildren(
-      ...this.months.map((m) => this.#renderMonth(m)),
-    );
+  /** Create the month sections; runs once per connect. */
+  #build() {
+    const now = new Date();
+    const months = [
+      new Date(now.getFullYear(), now.getMonth(), 1),
+      new Date(now.getFullYear(), now.getMonth() + 1, 1),
+    ];
+
+    const viewport = el("div", "cal-viewport");
+    viewport.append(...months.map((m) => this.#buildMonth(m)));
+    this.replaceChildren(viewport);
+
+    this.days = [...viewport.querySelectorAll(".cal-day")];
+    // Days are in date order and today is in the first month, so day N sits at index N - 1
+    this.days[now.getDate() - 1].toggleAttribute("data-today", true);
   }
 
-  #renderMonth(first) {
+  #buildMonth(first) {
     const year = first.getFullYear();
     const month = first.getMonth();
 
@@ -114,24 +113,29 @@ class PeriodCalendar extends HTMLElement {
 
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     for (let d = 1; d <= daysInMonth; d++) {
-      const date = formatYMD(new Date(year, month, d));
       const button = el("button", "cal-day", d);
       button.type = "button";
-      button.dataset.date = date;
-      button.toggleAttribute("data-today", date === this.today);
-      button.toggleAttribute("data-start", date === this.start);
-      button.toggleAttribute("data-end", date === this.end);
-      button.toggleAttribute(
-        "data-in-range",
-        this.start !== null &&
-          this.end !== null &&
-          date >= this.start &&
-          date <= this.end,
-      );
+      button.dataset.date = formatYMD(new Date(year, month, d));
       grid.append(button);
     }
     section.append(grid);
     return section;
+  }
+
+  /** Reflect start/end onto the existing days. */
+  #paint() {
+    const { start, end } = this;
+    const hasRange = start !== null && end !== null;
+    this.toggleAttribute("data-pending", start !== null && end === null);
+    for (const day of this.days) {
+      const date = day.dataset.date;
+      day.toggleAttribute("data-start", date === start);
+      day.toggleAttribute("data-end", date === end);
+      day.toggleAttribute(
+        "data-in-range",
+        hasRange && date >= start && date <= end,
+      );
+    }
   }
 }
 
