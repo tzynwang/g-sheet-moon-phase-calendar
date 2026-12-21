@@ -37,7 +37,8 @@ calendar.addEventListener("change", (e) =>
 fetchPeriodLength().then((periodLength) => {
   const today = new Date();
   const startValue = formatYMD(today);
-  const endValue = formatYMD(addDays(today, periodLength));
+  // The range is inclusive: a period of N days ends N - 1 days after it starts
+  const endValue = formatYMD(addDays(today, periodLength - 1));
   calendar.setRange(startValue, endValue);
   syncRange(startValue, endValue);
 });
