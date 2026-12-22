@@ -62,7 +62,14 @@ function recordPeriod(start, end) {
   // Commit the write so the data sheet's HISTORY / PREDICTIONS formulas recalculate
   // from the new row before the sync reads them
   SpreadsheetApp.flush();
-  syncPeriodsToCalendar();
+  try {
+    syncPeriodsToCalendar();
+  } catch (err) {
+    // The row is already written, so tell the user not to submit again and create a duplicate
+    throw new Error(
+      `Saved to sheet, but calendar sync failed: ${err.message || err}`,
+    );
+  }
 }
 
 function syncPeriodsToCalendar() {
