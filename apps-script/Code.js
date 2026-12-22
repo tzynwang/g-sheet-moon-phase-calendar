@@ -8,7 +8,7 @@
  *   - HISTORY: the latest period history
  *   - PREDICTIONS: the PREDICTION_COUNT set of predicted future periods
  *
- * HISTORY / PREDICTIONS rows hold values like "YYYY/MM/DD-YYYY/MM/DD" from column B onward.
+ * HISTORY / PREDICTIONS rows hold values like "yyyy-MM-dd~yyyy-MM-dd" from column B onward.
  * Each calendar event is tagged with a private extended property named after its row
  * (HISTORY=true or PREDICTIONS=true), and the calendar is made to mirror each row exactly.
  */
