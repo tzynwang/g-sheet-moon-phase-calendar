@@ -1,3 +1,9 @@
+/* the loading fade, shared by the calendar and its loader (.cal-wrap) */
+period-calendar,
+.cal-wrap {
+  --cal-fade: var(--cds-duration-fast-02);
+}
+
 period-calendar {
   /* Header height (52px):
        2 × body-compact-01-line-height   title, weekdays
@@ -11,18 +17,23 @@ period-calendar {
   --cal-cell: calc(100cqi / 7);
   /* inside each cell: separates rows and insets the circles */
   --cal-cell-pad: var(--cds-spacing-01);
+  /* concentric: padding + a day circle's radius on a phone */
+  --cal-radius: 36px;
+  /* ring drawn inside the day circle's edge */
+  --cal-ring-inset: -4px;
+  /* days while the initial load runs */
+  --cal-loading-opacity: 0.4;
 
   display: block;
   container-type: inline-size; /* the calendar sizes itself from its own width */
-  border-radius: 36px; /* concentric: padding + a day circle's radius on a phone */
+  border-radius: var(--cal-radius);
   background: var(--cds-layer-01);
   padding: var(--cds-spacing-05);
 
   /* Viewport of exactly one month: header + the most rows a month can need (6) */
   .cal-viewport {
     /* fades back in when the initial load finishes */
-    transition: opacity var(--cds-duration-fast-02)
-      var(--cds-easing-entrance-productive);
+    transition: opacity var(--cal-fade) var(--cds-easing-entrance-productive);
     height: calc(var(--cal-header-height) + 6 * var(--cal-cell));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -69,14 +80,29 @@ period-calendar {
     text-align: center;
   }
 
+  /* States only set the custom properties below; the base rules paint them,
+     so the order of the state rules doesn't matter. */
   .cal-day {
     --cal-day-bg: var(--cds-layer-01); /* what the circle sits on */
+    --cal-day-fg: var(--cds-text-primary);
+    --cal-circle: transparent;
+    --cal-circle-hover: color-mix(
+      in oklab,
+      var(--cal-day-bg),
+      var(--cds-hover-mix) var(--cds-hover-amount)
+    );
+    --cal-ring: var(--cds-focus);
+    /* the range strip behind the day: runs from --cal-strip-edge (at the
+       start/end circle's centre) towards --cal-day-bg */
+    --cal-strip-dir: to right;
+    --cal-strip-edge: var(--cal-day-bg);
+
     position: relative;
     cursor: pointer;
     isolation: isolate; /* keeps ::before above the strip, below the text */
     padding-block: var(--cal-cell-pad);
     aspect-ratio: 1;
-    color: var(--cds-text-primary);
+    color: var(--cal-day-fg);
     font-size: var(--cds-body-compact-01-font-size);
     line-height: var(--cds-body-compact-01-line-height);
 
@@ -97,65 +123,59 @@ period-calendar {
       z-index: -1;
       transition: background-color var(--cds-duration-fast-01)
         var(--cds-easing-standard-productive);
+      background: var(--cal-circle);
     }
 
     &::after {
-      outline-offset: -4px;
+      outline-color: var(--cal-ring);
+      outline-offset: var(--cal-ring-inset);
     }
 
     &:hover:not(:disabled)::before {
-      background: color-mix(
-        in oklab,
-        var(--cal-day-bg),
-        var(--cds-hover-mix) var(--cds-hover-amount)
-      );
+      background: var(--cal-circle-hover);
     }
 
     &[data-today]::after {
-      outline: 1px dashed var(--cds-focus);
+      outline-style: dashed;
+      outline-width: 1px;
     }
 
-    /* after today, so a focused today shows the solid ring */
     &:focus-visible {
       /* hide the native ring; the circle replaces it. Transparent, not
          `none`, so forced-colors mode still paints a ring */
       outline: 1px solid transparent;
 
       &::after {
-        outline: 1px solid var(--cds-focus);
+        outline-style: solid;
+        outline-width: 1px;
       }
     }
 
-    /* the range strip: full width, inset from neighbouring rows by the padding */
+    /* locked while a request runs (disabled <fieldset>) */
+    &:disabled {
+      cursor: not-allowed;
+      --cal-day-fg: var(--cds-text-disabled);
+    }
+
+    /* the strip: full width, inset from neighbouring rows by the padding */
     &[data-in-range] {
       --cal-day-bg: var(--cds-layer-selected-01);
-      background: var(--cal-day-bg);
-      background-clip: content-box;
+      background: linear-gradient(
+          var(--cal-strip-dir),
+          var(--cal-strip-edge) 50%,
+          var(--cal-day-bg) 50%
+        )
+        content-box;
     }
 
     /* the strip leaves the start/end circle towards the rest of the range */
-    &[data-in-range][data-start] {
-      background: linear-gradient(
-          to right,
-          transparent 50%,
-          var(--cal-day-bg) 50%
-        )
-        content-box;
+    &[data-start] {
+      --cal-strip-edge: transparent;
     }
 
-    &[data-in-range][data-end] {
-      background: linear-gradient(
-          to left,
-          transparent 50%,
-          var(--cal-day-bg) 50%
-        )
-        content-box;
-    }
-
-    /* locked while a request runs (disabled <fieldset>); start/end override this with their own disabled colours */
-    &:disabled {
-      cursor: not-allowed;
-      color: var(--cds-text-disabled);
+    &[data-end] {
+      --cal-strip-dir: to left;
+      --cal-strip-edge: transparent;
     }
 
     /* a one-day range: just the circle */
@@ -165,52 +185,37 @@ period-calendar {
 
     &[data-start],
     &[data-end] {
-      color: var(--cds-text-on-color);
+      --cal-day-fg: var(--cds-text-on-color);
+      --cal-circle: var(--cds-button-primary);
+      --cal-circle-hover: var(--cds-button-primary-hover);
+      /* today's and focus rings sit on the primary circle: use the inset colour */
+      --cal-ring: var(--cds-focus-inset);
       font-weight: 600;
-
-      &::before {
-        background: var(--cds-button-primary);
-      }
 
       /* same as the disabled submit button */
       &:disabled {
-        color: var(--cds-text-on-color-disabled);
-
-        &::before {
-          background: var(--cds-button-disabled);
-        }
-      }
-
-      &:hover:not(:disabled)::before {
-        background: var(--cds-button-primary-hover);
-      }
-
-      /* today's and focus rings sit on the primary circle: use the inset colour */
-      &[data-today]::after,
-      &:focus-visible::after {
-        outline-color: var(--cds-focus-inset);
+        --cal-day-fg: var(--cds-text-on-color-disabled);
+        --cal-circle: var(--cds-button-disabled);
       }
     }
   }
 
   /* waiting for the end click: hint that the next click closes the range */
-  &[data-pending] .cal-day:not([data-start]):hover:not(:disabled)::before {
-    background: var(--cds-highlight);
+  &[data-pending] .cal-day:not([data-start]) {
+    --cal-circle-hover: var(--cds-highlight);
   }
 
   /* initial data load: dimmed days under the moon-phase loader (.cal-loader) */
-  &[data-loading] {
-    .cal-viewport {
-      opacity: 0.4;
-      /* dimming leaves the full-opacity state: exit easing */
-      transition: opacity var(--cds-duration-fast-02)
-        var(--cds-easing-exit-productive);
-    }
+  &[data-loading] .cal-viewport {
+    opacity: var(--cal-loading-opacity);
+    /* dimming leaves the full-opacity state: exit easing */
+    transition: opacity var(--cal-fade) var(--cds-easing-exit-productive);
   }
 }
 
 /* initial-load moon animation, centred over the calendar */
 .cal-wrap {
+  --cal-loader-size: 40px;
   position: relative;
 
   .cal-loader {
@@ -218,12 +223,12 @@ period-calendar {
     visibility: hidden;
     opacity: 0;
     transition:
-      opacity var(--cds-duration-fast-02) var(--cds-easing-exit-productive),
-      visibility var(--cds-duration-fast-02);
+      opacity var(--cal-fade) var(--cds-easing-exit-productive),
+      visibility var(--cal-fade);
     margin: auto;
     inset: 0;
-    width: 40px;
-    height: 40px;
+    width: var(--cal-loader-size);
+    height: var(--cal-loader-size);
     pointer-events: none;
   }
 
@@ -232,7 +237,7 @@ period-calendar {
     opacity: 1;
     /* loader appears: entrance easing (base rule keeps exit easing for hiding) */
     transition:
-      opacity var(--cds-duration-fast-02) var(--cds-easing-entrance-productive),
-      visibility var(--cds-duration-fast-02);
+      opacity var(--cal-fade) var(--cds-easing-entrance-productive),
+      visibility var(--cal-fade);
   }
 }
