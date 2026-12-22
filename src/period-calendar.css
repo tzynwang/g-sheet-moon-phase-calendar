@@ -151,7 +151,7 @@ period-calendar {
         content-box;
     }
 
-    /* locked while a request runs (disabled <fieldset>); before start/end so they keep their text colour */
+    /* locked while a request runs (disabled <fieldset>); start/end override this with their own disabled colours */
     &:disabled {
       cursor: not-allowed;
       color: var(--cds-text-disabled);
@@ -169,6 +169,15 @@ period-calendar {
 
       &::before {
         background: var(--cds-button-primary);
+      }
+
+      /* same as the disabled submit button */
+      &:disabled {
+        color: var(--cds-text-on-color-disabled);
+
+        &::before {
+          background: var(--cds-button-disabled);
+        }
       }
 
       &:hover:not(:disabled)::before {
