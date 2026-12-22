@@ -13,6 +13,7 @@ period-calendar {
   --cal-cell-pad: var(--cds-spacing-01);
 
   display: block;
+  position: relative; /* anchors the loading spinner */
   container-type: inline-size; /* the calendar sizes itself from its own width */
   border-radius: 36px; /* concentric: padding + a day circle's radius on a phone */
   background: var(--cds-layer-01);
@@ -101,7 +102,7 @@ period-calendar {
       outline-offset: -4px;
     }
 
-    &:hover::before {
+    &:hover:not(:disabled)::before {
       background: color-mix(
         in oklab,
         var(--cal-day-bg),
@@ -150,6 +151,12 @@ period-calendar {
         content-box;
     }
 
+    /* locked while a request runs (disabled <fieldset>); before start/end so they keep their text colour */
+    &:disabled {
+      cursor: not-allowed;
+      color: var(--cds-text-disabled);
+    }
+
     /* a one-day range: just the circle */
     &[data-start][data-end] {
       background: none;
@@ -164,7 +171,7 @@ period-calendar {
         background: var(--cds-button-primary);
       }
 
-      &:hover::before {
+      &:hover:not(:disabled)::before {
         background: var(--cds-button-primary-hover);
       }
 
@@ -177,7 +184,33 @@ period-calendar {
   }
 
   /* waiting for the end click: hint that the next click closes the range */
-  &[data-pending] .cal-day:not([data-start]):hover::before {
+  &[data-pending] .cal-day:not([data-start]):hover:not(:disabled)::before {
     background: var(--cds-highlight);
+  }
+
+  /* initial data load: dimmed days under a spinning ring */
+  &[data-loading] {
+    .cal-viewport {
+      opacity: 0.4;
+    }
+
+    &::after {
+      position: absolute;
+      animation: cal-spin 690ms linear infinite;
+      margin: auto;
+      inset: 0;
+      border: 3px solid var(--cds-layer-selected-01);
+      border-top-color: var(--cds-interactive);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      content: "";
+    }
+  }
+}
+
+@keyframes cal-spin {
+  to {
+    rotate: 1turn;
   }
 }

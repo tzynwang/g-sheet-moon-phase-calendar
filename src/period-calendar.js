@@ -30,7 +30,8 @@ const nextRange = ({ start, end }, date) => {
  * <period-calendar>: a date range picker showing the current and next month, stacked.
  *
  * No shadow DOM: styled by period-calendar.css through the classes and data-attributes below.
- *   - on the element: data-pending while waiting for the end click
+ *   - on the element: data-pending while waiting for the end click;
+ *                     data-loading (set by the page) dims the days under a spinner
  *   - .cal-viewport:  the scrolling box inside the element, holding the .cal-month sections
  *   - on .cal-day:    data-today, data-start, data-end, data-in-range
  *

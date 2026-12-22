@@ -86,6 +86,11 @@ form {
   }
 }
 
+/* only a disable switch for its contents; min-width undoes the default min-content */
+fieldset {
+  min-width: 0;
+}
+
 button[type="submit"] {
   transition: background-color var(--cds-duration-fast-01)
     var(--cds-easing-standard-productive);

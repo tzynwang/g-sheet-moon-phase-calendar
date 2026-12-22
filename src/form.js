@@ -5,6 +5,7 @@ const calendar = document.querySelector("period-calendar");
 const start = document.getElementById("start");
 const end = document.getElementById("end");
 const form = document.querySelector("form");
+const fieldset = form.querySelector("fieldset");
 const submit = form.querySelector("button[type=submit]");
 
 const DEFAULT_PERIOD_LENGTH = 7;
@@ -33,7 +34,7 @@ calendar.addEventListener("change", (e) =>
   syncRange(e.detail.start, e.detail.end),
 );
 
-// Submit starts disabled (see index.html) until the period length is known
+/* The fieldset and calendar become available after the period length has loaded */
 fetchPeriodLength().then((periodLength) => {
   const today = new Date();
   const startValue = formatYMD(today);
@@ -41,6 +42,9 @@ fetchPeriodLength().then((periodLength) => {
   const endValue = formatYMD(addDays(today, periodLength - 1));
   calendar.setRange(startValue, endValue);
   syncRange(startValue, endValue);
+  // Loading is done: enable the form and calendar
+  calendar.removeAttribute("data-loading");
+  fieldset.disabled = false;
 });
 
 /** Record the period via Apps Script: write it to the period sheet, then sync the calendar. */
@@ -58,12 +62,12 @@ const submitPeriod = (startValue, endValue) =>
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  submit.disabled = true;
+  fieldset.disabled = true;
   try {
     await submitPeriod(start.value, end.value);
   } catch (err) {
     alert(`Failed to save: ${err.message || err}`);
   } finally {
-    submit.disabled = !start.value || !end.value;
+    fieldset.disabled = false;
   }
 });

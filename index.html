@@ -7,11 +7,14 @@
   </head>
   <body>
     <form>
-      <h1>Record the 🌙 phase</h1>
-      <period-calendar></period-calendar>
-      <input type="hidden" id="start" name="start" />
-      <input type="hidden" id="end" name="end" />
-      <button type="submit" disabled>Submit period</button>
+      <!-- disabled until the period length loads; form.js toggles it around requests -->
+      <fieldset disabled>
+        <h1>Record the 🌙 phase</h1>
+        <period-calendar data-loading></period-calendar>
+        <input type="hidden" id="start" name="start" />
+        <input type="hidden" id="end" name="end" />
+        <button type="submit">Submit period</button>
+      </fieldset>
     </form>
     <script type="module" src="/src/main.js"></script>
   </body>
