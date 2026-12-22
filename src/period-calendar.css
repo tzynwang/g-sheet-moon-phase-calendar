@@ -13,7 +13,6 @@ period-calendar {
   --cal-cell-pad: var(--cds-spacing-01);
 
   display: block;
-  position: relative; /* anchors the loading spinner */
   container-type: inline-size; /* the calendar sizes itself from its own width */
   border-radius: 36px; /* concentric: padding + a day circle's radius on a phone */
   background: var(--cds-layer-01);
@@ -21,11 +20,13 @@ period-calendar {
 
   /* Viewport of exactly one month: header + the most rows a month can need (6) */
   .cal-viewport {
+    /* fades back in when the initial load finishes */
+    transition: opacity var(--cds-duration-fast-02)
+      var(--cds-easing-entrance-productive);
     height: calc(var(--cal-header-height) + 6 * var(--cal-cell));
     overflow-y: auto;
     overscroll-behavior: contain;
     scroll-snap-type: y mandatory;
-
     scrollbar-width: none;
     &::-webkit-scrollbar {
       display: none;
@@ -197,29 +198,41 @@ period-calendar {
     background: var(--cds-highlight);
   }
 
-  /* initial data load: dimmed days under a spinning ring */
+  /* initial data load: dimmed days under the moon-phase loader (.cal-loader) */
   &[data-loading] {
     .cal-viewport {
       opacity: 0.4;
-    }
-
-    &::after {
-      position: absolute;
-      animation: cal-spin 690ms linear infinite;
-      margin: auto;
-      inset: 0;
-      border: 3px solid var(--cds-layer-selected-01);
-      border-top-color: var(--cds-interactive);
-      border-radius: 50%;
-      width: 32px;
-      height: 32px;
-      content: "";
+      /* dimming leaves the full-opacity state: exit easing */
+      transition: opacity var(--cds-duration-fast-02)
+        var(--cds-easing-exit-productive);
     }
   }
 }
 
-@keyframes cal-spin {
-  to {
-    rotate: 1turn;
+/* initial-load moon animation, centred over the calendar */
+.cal-wrap {
+  position: relative;
+
+  .cal-loader {
+    position: absolute;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--cds-duration-fast-02) var(--cds-easing-exit-productive),
+      visibility var(--cds-duration-fast-02);
+    margin: auto;
+    inset: 0;
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+  }
+
+  &:has(period-calendar[data-loading]) .cal-loader {
+    visibility: visible;
+    opacity: 1;
+    /* loader appears: entrance easing (base rule keeps exit easing for hiding) */
+    transition:
+      opacity var(--cds-duration-fast-02) var(--cds-easing-entrance-productive),
+      visibility var(--cds-duration-fast-02);
   }
 }

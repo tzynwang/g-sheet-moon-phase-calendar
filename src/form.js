@@ -1,5 +1,6 @@
 import { addDays, formatYMD } from "./date.js";
 import { devDelay } from "./dev.js";
+import "./moon-phase.css";
 import "./period-calendar.js";
 
 const calendar = document.querySelector("period-calendar");

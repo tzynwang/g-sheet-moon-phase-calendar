@@ -32,9 +32,11 @@
   --cds-support-success: light-dark(#2f7a46, #7cc994);
   --cds-notification-background-error: light-dark(#fbe4e1, #3a201d);
   --cds-notification-background-success: light-dark(#e2f1e6, #1e3125);
-  /* Carbon motion: duration-fast-01, motion(standard, productive) */
-  --cds-duration-fast-01: 70ms;
+  --cds-duration-fast-01: 70ms; /* Micro-interactions such as button and toggle */
+  --cds-duration-fast-02: 110ms; /* Micro-interactions such as fade*/
   --cds-easing-standard-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --cds-easing-entrance-productive: cubic-bezier(0, 0, 0.38, 0.9);
+  --cds-easing-exit-productive: cubic-bezier(0.2, 0, 1, 0.9);
   /* Carbon productive type tokens; heading-compact-01 = body-compact-01 at 600 */
   --cds-heading-03-font-size: 20px;
   --cds-heading-03-line-height: 28px;

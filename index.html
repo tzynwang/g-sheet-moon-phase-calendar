@@ -10,7 +10,54 @@
       <!-- disabled until the period length loads; form.js toggles it around requests -->
       <fieldset disabled>
         <h1>Record the 🌙 phase</h1>
-        <period-calendar data-loading></period-calendar>
+        <div class="cal-wrap">
+          <period-calendar data-loading></period-calendar>
+          <!-- inline (not <img>) so it picks up the --cds-* colors; animated by src/moon-phase.css -->
+          <div class="cal-loader">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="10 10 180 180"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="xMidYMid meet"
+            >
+              <defs>
+                <clipPath id="moon-clip">
+                  <circle cx="100" cy="100" r="90"></circle>
+                </clipPath>
+              </defs>
+              <g class="moon-svg" clip-path="url(#moon-clip)">
+                <rect
+                  class="moon-base"
+                  x="10"
+                  y="10"
+                  width="180"
+                  height="180"
+                ></rect>
+                <rect
+                  class="moon-right"
+                  x="100"
+                  y="10"
+                  width="90"
+                  height="180"
+                ></rect>
+                <rect
+                  class="moon-left"
+                  x="10"
+                  y="10"
+                  width="90"
+                  height="180"
+                ></rect>
+                <circle
+                  class="moon-terminator"
+                  cx="100"
+                  cy="100"
+                  r="90"
+                ></circle>
+              </g>
+            </svg>
+          </div>
+        </div>
         <input type="hidden" id="start" name="start" />
         <input type="hidden" id="end" name="end" />
         <button type="submit">Submit period</button>

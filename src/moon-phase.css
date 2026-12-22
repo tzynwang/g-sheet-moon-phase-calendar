@@ -1,0 +1,137 @@
+/* Animation for the inline moon SVG in .cal-loader (see index.html). */
+.moon-svg {
+  --moon-dark: var(--cds-interactive);
+  --moon-light: var(--cds-layer-selected-01);
+  --moon-duration: 2.5s;
+
+  .moon-base {
+    animation: moon-base-vis var(--moon-duration) step-end infinite;
+    fill: var(--moon-dark);
+  }
+
+  .moon-right {
+    animation: moon-right-half-vis var(--moon-duration) step-end infinite;
+    fill: var(--moon-light);
+  }
+
+  .moon-left {
+    animation: moon-left-half-vis var(--moon-duration) step-end infinite;
+    fill: var(--moon-light);
+  }
+
+  .moon-terminator {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      moon-terminator-scale var(--moon-duration) infinite,
+      moon-terminator-fill var(--moon-duration) step-end infinite;
+  }
+}
+
+@keyframes moon-terminator-scale {
+  0%,
+  6% {
+    transform: scaleX(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  16%,
+  26% {
+    transform: scaleX(0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  36%,
+  56% {
+    transform: scaleX(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  66%,
+  76% {
+    transform: scaleX(0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  88%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes moon-terminator-fill {
+  0% {
+    fill: var(--moon-dark);
+  }
+
+  21% {
+    fill: var(--moon-light);
+  }
+
+  71% {
+    fill: var(--moon-dark);
+  }
+
+  100% {
+    fill: var(--moon-dark);
+  }
+}
+
+/* Hide the dark base while the terminator fully covers the moon (36%-56%, the
+   scaleX(1) light window in moon-terminator-scale). Otherwise the base's
+   anti-aliased rim bleeds through the terminator's own anti-aliased rim and
+   shows as a faint dark ring at full moon. Keep these percentages in sync with
+   moon-terminator-scale. */
+@keyframes moon-base-vis {
+  0% {
+    opacity: 1;
+  }
+
+  36% {
+    opacity: 0;
+  }
+
+  56% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes moon-right-half-vis {
+  0% {
+    opacity: 1;
+  }
+
+  46% {
+    opacity: 0;
+  }
+
+  94% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes moon-left-half-vis {
+  0% {
+    opacity: 0;
+  }
+
+  46% {
+    opacity: 1;
+  }
+
+  94% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
