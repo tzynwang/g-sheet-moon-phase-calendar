@@ -1,4 +1,5 @@
 import { addDays, formatYMD } from "./date.js";
+import { devDelay } from "./dev.js";
 import "./period-calendar.js";
 
 const calendar = document.querySelector("period-calendar");
@@ -14,14 +15,18 @@ const DEFAULT_PERIOD_LENGTH = 7;
  * PERIOD_LENGTH from the data sheet via Apps Script.
  * Falls back to the default in local dev (no `google` global) or on any failure.
  */
-const fetchPeriodLength = () =>
-  new Promise((resolve) => {
-    if (typeof google === "undefined") return resolve(DEFAULT_PERIOD_LENGTH);
+const fetchPeriodLength = async () => {
+  if (typeof google === "undefined") {
+    await devDelay();
+    return DEFAULT_PERIOD_LENGTH;
+  }
+  return new Promise((resolve) => {
     google.script.run
       .withSuccessHandler((v) => resolve(Number(v)))
       .withFailureHandler(() => resolve(DEFAULT_PERIOD_LENGTH))
       .getPeriodLength();
   });
+};
 
 /** Copy the calendar's range into the hidden inputs; submit only with a full range. */
 const syncRange = (startValue, endValue) => {
@@ -48,17 +53,19 @@ fetchPeriodLength().then((periodLength) => {
 });
 
 /** Record the period via Apps Script: write it to the period sheet, then sync the calendar. */
-const submitPeriod = (startValue, endValue) =>
-  new Promise((resolve, reject) => {
-    if (typeof google === "undefined") {
-      console.log("recordPeriod (local dev)", startValue, endValue);
-      return resolve(null);
-    }
+const submitPeriod = async (startValue, endValue) => {
+  if (typeof google === "undefined") {
+    console.log("recordPeriod (local dev)", startValue, endValue);
+    await devDelay();
+    return null;
+  }
+  return new Promise((resolve, reject) => {
     google.script.run
       .withSuccessHandler(resolve)
       .withFailureHandler(reject)
       .recordPeriod(startValue, endValue);
   });
+};
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
