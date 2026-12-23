@@ -37,13 +37,19 @@ const nextRange = ({ start, end }, date) => {
  * (swapped if earlier than start). Fires `change` with detail {start, end}
  * ("yyyy-MM-dd" strings, end null while pending) after every click.
  *
+ * A form control: inside a <form> it adds "start" and "end" fields to the form data,
+ * each left out while unset.
+ *
  * The days are built once on connect; later changes only toggle their data-attributes,
  * so scroll position and focus survive a click.
  */
 class PeriodCalendar extends HTMLElement {
+  static formAssociated = true;
+
   start = null;
   end = null;
   #days = [];
+  #internals = this.attachInternals();
 
   connectedCallback() {
     this.#build();
@@ -59,7 +65,16 @@ class PeriodCalendar extends HTMLElement {
   setRange(start, end) {
     this.start = start;
     this.end = end;
+    this.#internals.setFormValue(this.#formValue());
     if (this.isConnected) this.#paint();
+  }
+
+  /** The range as form fields, leaving out the unset ones. */
+  #formValue() {
+    const value = new FormData();
+    if (this.start) value.append("start", this.start);
+    if (this.end) value.append("end", this.end);
+    return value;
   }
 
   #onClick = (e) => {

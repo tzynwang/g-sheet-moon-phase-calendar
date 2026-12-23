@@ -1,6 +1,6 @@
 @import url("preflight.css") layer(preflight);
 
-/* Page shell for index.html (body, heading, form, submit button) and the design
+/* Page shell for index.html (body, main, heading, submit button) and the design
    tokens every stylesheet builds on.
 
    Token names and step numbers follow IBM Carbon v11, so Carbon's docs say what
@@ -85,7 +85,7 @@ body {
   }
 }
 
-form {
+main {
   grid-column: 1 / -1;
 
   @media (min-width: 672px) {
@@ -97,16 +97,16 @@ form {
   }
 }
 
-/* Only a disable switch for its contents; min-width undoes the default min-content */
-fieldset {
-  min-width: 0;
-}
-
 h1 {
   margin-bottom: var(--cds-spacing-08);
   font-size: var(--cds-heading-03-font-size);
   line-height: var(--cds-heading-03-line-height);
   text-align: center;
+}
+
+/* Only a disable switch for its contents; min-width undoes the default min-content */
+fieldset {
+  min-width: 0;
 }
 
 button[type="submit"] {

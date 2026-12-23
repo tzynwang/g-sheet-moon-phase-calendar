@@ -9,8 +9,12 @@ const form = document.querySelector("form");
 const fieldset = form.querySelector("fieldset");
 const submit = form.querySelector("button[type=submit]");
 
+/** The picked range as {start, end}; either is missing while unset. */
+const readRange = () => Object.fromEntries(new FormData(form));
+
 /** Submit only with a full range. */
-const toggleSubmit = (start, end) => {
+const toggleSubmit = () => {
+  const { start, end } = readRange();
   submit.disabled = !start || !end;
 };
 
@@ -20,20 +24,23 @@ const initialize = async () => {
     () => DEFAULT_PERIOD_LENGTH,
   );
   const today = new Date();
-  const startValue = formatYMD(today);
   // The range is inclusive: a period of N days ends N - 1 days after it starts
-  const endValue = formatYMD(addDays(today, periodLength - 1));
-  calendar.setRange(startValue, endValue);
-  toggleSubmit(startValue, endValue);
+  calendar.setRange(
+    formatYMD(today),
+    formatYMD(addDays(today, periodLength - 1)),
+  );
   calendar.removeAttribute("data-loading");
   fieldset.disabled = false;
+  // After the unlock: a disabled calendar is left out of the form data
+  toggleSubmit();
 };
 
 const handleSubmit = async (e) => {
   e.preventDefault();
+  const { start, end } = readRange();
   fieldset.disabled = true;
   try {
-    await recordPeriod(calendar.start, calendar.end);
+    await recordPeriod(start, end);
   } catch (err) {
     alert(`Failed to save: ${err.message || err}`);
   } finally {
@@ -41,8 +48,6 @@ const handleSubmit = async (e) => {
   }
 };
 
-calendar.addEventListener("change", (e) =>
-  toggleSubmit(e.detail.start, e.detail.end),
-);
+form.addEventListener("change", toggleSubmit);
 form.addEventListener("submit", handleSubmit);
 initialize();

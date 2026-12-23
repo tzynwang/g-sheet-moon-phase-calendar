@@ -6,62 +6,64 @@
     <title>Record the 🌙 phase</title>
   </head>
   <body>
-    <form>
-      <!-- Disabled until the period length loads; form.js toggles it around requests -->
-      <fieldset disabled>
-        <h1>Record the 🌙 phase</h1>
-        <div class="moon-loader-wrap">
-          <period-calendar data-loading></period-calendar>
-          <!-- Inline (not <img>) so it picks up the --app-* colours;
-               animated by src/moon-loader.css -->
-          <div class="moon-loader">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="10 10 180 180"
-              width="100%"
-              height="100%"
-              preserveAspectRatio="xMidYMid meet"
-            >
-              <defs>
-                <clipPath id="moon-clip">
-                  <circle cx="100" cy="100" r="90"></circle>
-                </clipPath>
-              </defs>
-              <g clip-path="url(#moon-clip)">
-                <rect
-                  class="moon-base"
-                  x="10"
-                  y="10"
-                  width="180"
-                  height="180"
-                ></rect>
-                <rect
-                  class="moon-right"
-                  x="100"
-                  y="10"
-                  width="90"
-                  height="180"
-                ></rect>
-                <rect
-                  class="moon-left"
-                  x="10"
-                  y="10"
-                  width="90"
-                  height="180"
-                ></rect>
-                <circle
-                  class="moon-terminator"
-                  cx="100"
-                  cy="100"
-                  r="90"
-                ></circle>
-              </g>
-            </svg>
+    <main>
+      <h1>Record the 🌙 phase</h1>
+      <form>
+        <!-- Disabled until the period length loads; form.js toggles it around requests -->
+        <fieldset disabled>
+          <div class="moon-loader-wrap">
+            <period-calendar data-loading></period-calendar>
+            <!-- Inline (not <img>) so it picks up the --app-* colours;
+                 animated by src/moon-loader.css -->
+            <div class="moon-loader">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="10 10 180 180"
+                width="100%"
+                height="100%"
+                preserveAspectRatio="xMidYMid meet"
+              >
+                <defs>
+                  <clipPath id="moon-clip">
+                    <circle cx="100" cy="100" r="90"></circle>
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#moon-clip)">
+                  <rect
+                    class="moon-base"
+                    x="10"
+                    y="10"
+                    width="180"
+                    height="180"
+                  ></rect>
+                  <rect
+                    class="moon-right"
+                    x="100"
+                    y="10"
+                    width="90"
+                    height="180"
+                  ></rect>
+                  <rect
+                    class="moon-left"
+                    x="10"
+                    y="10"
+                    width="90"
+                    height="180"
+                  ></rect>
+                  <circle
+                    class="moon-terminator"
+                    cx="100"
+                    cy="100"
+                    r="90"
+                  ></circle>
+                </g>
+              </svg>
+            </div>
           </div>
-        </div>
-        <button type="submit">Submit period</button>
-      </fieldset>
-    </form>
+          <button type="submit">Submit period</button>
+        </fieldset>
+      </form>
+    </main>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
