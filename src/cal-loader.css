@@ -33,6 +33,7 @@
   --moon-dark: var(--cds-interactive);
   --moon-light: var(--cds-layer-selected-01);
   --moon-duration: 2.5s;
+  --moon-easing: cubic-bezier(0.45, 0, 0.25, 1);
 
   .moon-base {
     animation: moon-base-vis var(--moon-duration) step-end infinite;
@@ -53,7 +54,7 @@
     transform-box: fill-box;
     transform-origin: center;
     animation:
-      moon-terminator-scale var(--moon-duration) infinite,
+      moon-terminator-scale var(--moon-duration) var(--moon-easing) infinite,
       moon-terminator-fill var(--moon-duration) step-end infinite;
   }
 }
@@ -62,25 +63,21 @@
   0%,
   6% {
     transform: scaleX(1);
-    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
   }
 
   16%,
   26% {
     transform: scaleX(0);
-    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
   }
 
   36%,
   56% {
     transform: scaleX(1);
-    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
   }
 
   66%,
   76% {
     transform: scaleX(0);
-    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
   }
 
   88%,
