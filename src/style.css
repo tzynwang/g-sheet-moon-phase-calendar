@@ -8,8 +8,9 @@
  *   --cds-*  name AND value are Carbon's. Don't edit; to change one, rename it
  *            to --app-* and say why.
  *   --app-*  Carbon's role or step, our own value. The reason sits with its group.
- * Component tokens (--cal-*, --moon-*) live in their own files and are built
- * from these.
+ * Component tokens live in their own files and are built from these:
+ *   --cal-*   <period-calendar>, in period-calendar.css
+ *   --moon-*  the loading moon, in moon-loader.css
  */
 :root {
   color-scheme: light dark;

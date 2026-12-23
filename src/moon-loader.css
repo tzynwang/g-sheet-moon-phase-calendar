@@ -1,10 +1,11 @@
 /* Initial-load moon, centred over the calendar while it has data-loading.
    Fades in step with the calendar's dimming (both use duration-fast-02). */
-.cal-wrap {
-  --cal-loader-size: 40px;
+.moon-loader-wrap {
+  --moon-loader-size: 40px;
+
   position: relative;
 
-  .cal-loader {
+  .moon-loader {
     position: absolute;
     visibility: hidden;
     opacity: 0;
@@ -13,12 +14,12 @@
       visibility var(--cds-duration-fast-02);
     margin: auto;
     inset: 0;
-    width: var(--cal-loader-size);
-    height: var(--cal-loader-size);
+    width: var(--moon-loader-size);
+    height: var(--moon-loader-size);
     pointer-events: none;
   }
 
-  &:has(period-calendar[data-loading]) .cal-loader {
+  &:has(period-calendar[data-loading]) .moon-loader {
     visibility: visible;
     opacity: 1;
     /* loader appears: entrance easing (base rule keeps exit easing for hiding) */
@@ -28,7 +29,7 @@
   }
 }
 
-/* Animation for the inline moon SVG in .cal-loader (see index.html). */
+/* Animation for the inline moon SVG in .moon-loader (see index.html). */
 .moon-svg {
   --moon-dark: var(--app-interactive);
   --moon-light: var(--app-layer-selected-01);
