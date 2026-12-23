@@ -189,7 +189,7 @@ function findRow_(sheet, key) {
   const rowIndex = keys.indexOf(key);
   if (rowIndex === -1)
     throw new Error(
-      `"${key}" not found in column A of "${CONFIG.DATA_SHEET_NAME}"`,
+      `"${key}" not found in column A of "${sheet.getName()}"`,
     );
   return rowIndex + 1;
 }
