@@ -36,11 +36,26 @@ function getPeriodLength() {
   return Number(sheet.getRange(row, 2).getValue());
 }
 
+function recordPeriod(start, end) {
+  appendPeriodRow_(start, end);
+  // Commit the write so the data sheet's HISTORY / PREDICTIONS formulas recalculate
+  // from the new row before the sync reads them
+  SpreadsheetApp.flush();
+  try {
+    syncPeriodsToCalendar();
+  } catch (err) {
+    // The row is already written, so tell the user not to submit again and create a duplicate
+    throw new Error(
+      `Saved to sheet, but calendar sync failed: ${err.message || err}`,
+    );
+  }
+}
+
 /**
  * Write a period ("yyyy-MM-dd" strings) to the first empty row after the last filled start/end row of the period sheet,
  * adding a row at the bottom if the sheet has none left.
  */
-function addPeriod(start, end) {
+function appendPeriodRow_(start, end) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(
     CONFIG.PERIOD_SHEET_NAME,
   );
@@ -56,40 +71,6 @@ function addPeriod(start, end) {
   const row = lastFilled + 1;
   if (row > maxRows) sheet.insertRowAfter(maxRows);
   sheet.getRange(row, 1, 1, 2).setValues([[start, end]]);
-}
-
-function recordPeriod(start, end) {
-  addPeriod(start, end);
-  // Commit the write so the data sheet's HISTORY / PREDICTIONS formulas recalculate
-  // from the new row before the sync reads them
-  SpreadsheetApp.flush();
-  try {
-    syncPeriodsToCalendar();
-  } catch (err) {
-    // The row is already written, so tell the user not to submit again and create a duplicate
-    throw new Error(
-      `Saved to sheet, but calendar sync failed: ${err.message || err}`,
-    );
-  }
-}
-
-function syncPeriodsToCalendar() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
-  if (!cal)
-    throw new Error("Calendar not found or no access: " + CONFIG.CALENDAR_ID);
-
-  const sheet = ss.getSheetByName(CONFIG.DATA_SHEET_NAME);
-  syncRow_(sheet, "HISTORY", CONFIG.ACTUAL_TITLE);
-  syncRow_(sheet, "PREDICTIONS", CONFIG.PREDICTED_TITLE);
-}
-
-function deleteAllEvents() {
-  // One page is enough, the calendar never has more than 250 events
-  const res = Calendar.Events.list(CONFIG.CALENDAR_ID);
-  const items = res.items || [];
-  items.forEach((ev) => Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id));
-  Logger.log(`Deleted ${items.length} events from ${CONFIG.CALENDAR_ID}`);
 }
 
 /**
@@ -168,6 +149,13 @@ function readRangeRow_(sheet, key) {
   return ranges;
 }
 
+/** "yyyy-MM-dd" -> the following day, computed in UTC so time zones can't shift it */
+function nextDay_(iso) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 /** Sheet row number (1-based, as getRange expects) whose column A is `key`; throws if there is none. */
 function findRow_(sheet, key) {
   const keys = sheet
@@ -182,9 +170,23 @@ function findRow_(sheet, key) {
   return rowIndex + 1;
 }
 
-/** "yyyy-MM-dd" -> the following day, computed in UTC so time zones can't shift it */
-function nextDay_(iso) {
-  const d = new Date(iso + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
+// Run from the script editor. These names have no trailing _ so they stay in the Run menu.
+
+function syncPeriodsToCalendar() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+  if (!cal)
+    throw new Error("Calendar not found or no access: " + CONFIG.CALENDAR_ID);
+
+  const sheet = ss.getSheetByName(CONFIG.DATA_SHEET_NAME);
+  syncRow_(sheet, "HISTORY", CONFIG.ACTUAL_TITLE);
+  syncRow_(sheet, "PREDICTIONS", CONFIG.PREDICTED_TITLE);
+}
+
+function deleteAllEvents() {
+  // One page is enough, the calendar never has more than 250 events
+  const res = Calendar.Events.list(CONFIG.CALENDAR_ID);
+  const items = res.items || [];
+  items.forEach((ev) => Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id));
+  Logger.log(`Deleted ${items.length} events from ${CONFIG.CALENDAR_ID}`);
 }
