@@ -4,7 +4,7 @@ import { formatYMD } from "./date.js";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
-/** Month header text, e.g. "Dec 2026"; built once since formatters are costly to create */
+/** Month header text, e.g. "Dec 2026"; built once since formatters are costly to create. */
 const MONTH_TITLE_FORMAT = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   month: "short",
@@ -17,7 +17,7 @@ const el = (tag, className, text) => {
   return node;
 };
 
-/** Next {start, end} after clicking `date`: a new pair starts once the last one is complete */
+/** Next {start, end} after clicking `date`: a new pair starts once the last one is complete. */
 const nextRange = ({ start, end }, date) => {
   if (start === null || end !== null) return { start: date, end: null };
   // ISO strings compare in date order

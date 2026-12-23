@@ -12,7 +12,8 @@
  *   deleteAllEvents()        empties the calendar
  *
  * Sheet layout expected:
- *   period: start | end     (date cells, oldest at top, newest at bottom, format as custom date and time YYYY/MM/DD)
+ *   period: start | end     (date cells, oldest at top, newest at bottom,
+ *                            format as custom date and time YYYY/MM/DD)
  *   data:   key   | value   (PERIOD_LENGTH, CYCLE_LENGTH, HISTORY, PREDICTIONS)
  *
  *   - HISTORY: the latest period history
@@ -67,8 +68,8 @@ function recordPeriod(start, end) {
 }
 
 /**
- * Write a period ("yyyy-MM-dd" strings) to the first empty row after the last filled start/end row of the period sheet,
- * adding a row at the bottom if the sheet has none left.
+ * Write a period ("yyyy-MM-dd" strings) to the first empty row after the last filled
+ * start/end row of the period sheet, adding a row at the bottom if the sheet has none left.
  */
 function appendPeriodRow_(start, end) {
   const sheet = getSheet_(CONFIG.PERIOD_SHEET_NAME);
@@ -94,7 +95,8 @@ function syncRow_(sheet, tag, title) {
   const wantedRanges = readRangeRow_(sheet, tag); // Map key -> {start, endExclusive}
   const existingEvents = listTagged_(tag); // [{id, key}]
 
-  // Keep the first event for each wanted key; later events with the same key are duplicates and go too
+  // Keep the first event for each wanted key; later events with the same key are
+  // duplicates and go too
   const keptKeys = new Set();
   const toDelete = existingEvents.filter((event) => {
     if (!wantedRanges.has(event.key) || keptKeys.has(event.key)) return true;
@@ -125,7 +127,10 @@ function syncRow_(sheet, tag, title) {
   );
 }
 
-/** Identity of an all-day event, shared by the sheet ranges and the calendar events so syncRow_ can match them. */
+/**
+ * Identity of an all-day event, shared by the sheet ranges and the calendar events so
+ * syncRow_ can match them.
+ */
 function eventKey_(start, endExclusive) {
   return `${start}|${endExclusive}`;
 }
@@ -173,14 +178,17 @@ function readRangeRow_(sheet, key) {
   return ranges;
 }
 
-/** "yyyy-MM-dd" -> the following day, computed in UTC so time zones can't shift it */
+/** "yyyy-MM-dd" -> the following day, computed in UTC so time zones can't shift it. */
 function nextDay_(iso) {
   const date = new Date(iso + "T00:00:00Z");
   date.setUTCDate(date.getUTCDate() + 1);
   return date.toISOString().slice(0, 10);
 }
 
-/** Sheet row number (1-based, as getRange expects) whose column A is `key`; throws if there is none. */
+/**
+ * Sheet row number (1-based, as getRange expects) whose column A is `key`; throws if there
+ * is none.
+ */
 function findRow_(sheet, key) {
   const keys = sheet
     .getRange(1, 1, sheet.getLastRow(), 1)

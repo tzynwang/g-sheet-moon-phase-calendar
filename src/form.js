@@ -14,7 +14,7 @@ const toggleSubmit = (start, end) => {
   submit.disabled = !start || !end;
 };
 
-/* The fieldset and calendar become available after the period length has loaded */
+/** Set the default range from the period length, then unlock the fieldset and calendar. */
 const initialize = async () => {
   const periodLength = await getPeriodLength().catch(
     () => DEFAULT_PERIOD_LENGTH,

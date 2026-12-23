@@ -39,8 +39,8 @@
   --app-hover-amount: 6%;
 
   /* Motion: Carbon productive */
-  --cds-duration-fast-01: 70ms; /* micro-interactions such as button and toggle */
-  --cds-duration-fast-02: 110ms; /* micro-interactions such as fade */
+  --cds-duration-fast-01: 70ms; /* Micro-interactions such as button and toggle */
+  --cds-duration-fast-02: 110ms; /* Micro-interactions such as fade */
   --cds-easing-standard-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cds-easing-entrance-productive: cubic-bezier(0, 0, 0.38, 0.9);
   --cds-easing-exit-productive: cubic-bezier(0.2, 0, 1, 0.9);
@@ -97,7 +97,7 @@ form {
   }
 }
 
-/* only a disable switch for its contents; min-width undoes the default min-content */
+/* Only a disable switch for its contents; min-width undoes the default min-content */
 fieldset {
   min-width: 0;
 }
@@ -131,7 +131,7 @@ button[type="submit"] {
     background-color: var(--app-button-primary-hover);
   }
 
-  /* after hover, so a pressed button shows active */
+  /* After hover, so a pressed button shows active */
   &:enabled:active {
     background-color: var(--app-button-primary-active);
   }
