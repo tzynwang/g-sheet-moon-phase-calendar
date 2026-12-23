@@ -65,10 +65,10 @@ function appendPeriodRow_(start, end) {
 
   // Last row with anything in start or end; preformatted empty rows don't count
   const maxRows = sheet.getMaxRows();
-  const cells = sheet.getRange(1, 1, maxRows, 2).getValues();
+  const periodRows = sheet.getRange(1, 1, maxRows, 2).getValues();
   let lastFilled = 0; // 1-based, 0 = sheet is empty
-  cells.forEach((r, i) => {
-    if (r[0] !== "" || r[1] !== "") lastFilled = i + 1;
+  periodRows.forEach(([startCell, endCell], i) => {
+    if (startCell !== "" || endCell !== "") lastFilled = i + 1;
   });
 
   const row = lastFilled + 1;
@@ -81,20 +81,24 @@ function appendPeriodRow_(start, end) {
  * delete events whose dates aren't in the row, create ranges with no event.
  */
 function syncRow_(sheet, tag, title) {
-  const wanted = readRangeRow_(sheet, tag); // Map key -> {start, endExclusive}
-  const existing = listTagged_(tag); // [{id, key}]
+  const wantedRanges = readRangeRow_(sheet, tag); // Map key -> {start, endExclusive}
+  const existingEvents = listTagged_(tag); // [{id, key}]
 
-  let deleted = 0;
-  existing.forEach((ev) => {
-    if (wanted.has(ev.key)) {
-      wanted.delete(ev.key); // already on the calendar, keep it
-    } else {
-      Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id);
-      deleted++;
-    }
+  // Keep the first event for each wanted key; later events with the same key are duplicates and go too
+  const keptKeys = new Set();
+  const toDelete = existingEvents.filter((event) => {
+    if (!wantedRanges.has(event.key) || keptKeys.has(event.key)) return true;
+    keptKeys.add(event.key);
+    return false;
   });
+  toDelete.forEach((event) =>
+    Calendar.Events.remove(CONFIG.CALENDAR_ID, event.id),
+  );
 
-  wanted.forEach((range) => {
+  const toCreate = [...wantedRanges]
+    .filter(([key]) => !keptKeys.has(key))
+    .map(([, range]) => range);
+  toCreate.forEach((range) => {
     Calendar.Events.insert(
       {
         summary: title,
@@ -107,7 +111,7 @@ function syncRow_(sheet, tag, title) {
   });
 
   Logger.log(
-    `${tag}: created ${wanted.size}, deleted ${deleted}, kept ${existing.length - deleted}`,
+    `${tag}: created ${toCreate.length}, deleted ${toDelete.length}, kept ${keptKeys.size}`,
   );
 }
 
@@ -119,13 +123,13 @@ function eventKey_(start, endExclusive) {
 /** All events on the calendar carrying the private property `tag=true`. */
 function listTagged_(tag) {
   // One page is enough, a tag never has more than a few dozen events
-  const res = Calendar.Events.list(CONFIG.CALENDAR_ID, {
+  const response = Calendar.Events.list(CONFIG.CALENDAR_ID, {
     privateExtendedProperty: `${tag}=true`,
   });
   // Only all-day events have start.date / end.date; anything else never matches a key
-  return (res.items || []).map((ev) => ({
-    id: ev.id,
-    key: eventKey_(ev.start.date, ev.end.date),
+  return (response.items || []).map((event) => ({
+    id: event.id,
+    key: eventKey_(event.start.date, event.end.date),
   }));
 }
 
@@ -138,20 +142,22 @@ function readRangeRow_(sheet, key) {
 
   const lastCol = sheet.getLastColumn();
   if (lastCol < 2) return new Map();
-  const values = sheet.getRange(row, 2, 1, lastCol - 1).getDisplayValues()[0];
+  const cellValues = sheet
+    .getRange(row, 2, 1, lastCol - 1)
+    .getDisplayValues()[0];
 
   const ranges = new Map();
-  values
-    .map((v) => String(v).trim())
-    .filter((v) => v !== "")
-    .forEach((v) => {
-      const parts = v.split("~");
-      if (parts.length !== 2)
+  cellValues
+    .map((value) => String(value).trim())
+    .filter((value) => value !== "")
+    .forEach((value) => {
+      const dates = value.split("~");
+      if (dates.length !== 2)
         throw new Error(
-          `Bad ${key} value "${v}", expected yyyy-MM-dd~yyyy-MM-dd`,
+          `Bad ${key} value "${value}", expected yyyy-MM-dd~yyyy-MM-dd`,
         );
-      const start = parts[0];
-      const endExclusive = nextDay_(parts[1]);
+      const [start, endInclusive] = dates;
+      const endExclusive = nextDay_(endInclusive);
       ranges.set(eventKey_(start, endExclusive), { start, endExclusive });
     });
   return ranges;
@@ -159,9 +165,9 @@ function readRangeRow_(sheet, key) {
 
 /** "yyyy-MM-dd" -> the following day, computed in UTC so time zones can't shift it */
 function nextDay_(iso) {
-  const d = new Date(iso + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
+  const date = new Date(iso + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
 }
 
 /** Sheet row number (1-based, as getRange expects) whose column A is `key`; throws if there is none. */
@@ -169,7 +175,7 @@ function findRow_(sheet, key) {
   const keys = sheet
     .getRange(1, 1, sheet.getLastRow(), 1)
     .getValues()
-    .map((r) => String(r[0]).trim());
+    .map(([columnA]) => String(columnA).trim());
   const rowIndex = keys.indexOf(key);
   if (rowIndex === -1)
     throw new Error(
@@ -188,8 +194,8 @@ function getSheet_(name) {
 // Run from the script editor. These names have no trailing _ so they stay in the Run menu.
 
 function syncPeriodsToCalendar() {
-  const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
-  if (!cal)
+  const calendar = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
+  if (!calendar)
     throw new Error("Calendar not found or no access: " + CONFIG.CALENDAR_ID);
 
   const sheet = getSheet_(CONFIG.DATA_SHEET_NAME);
@@ -199,8 +205,10 @@ function syncPeriodsToCalendar() {
 
 function deleteAllEvents() {
   // One page is enough, the calendar never has more than 250 events
-  const res = Calendar.Events.list(CONFIG.CALENDAR_ID);
-  const items = res.items || [];
-  items.forEach((ev) => Calendar.Events.remove(CONFIG.CALENDAR_ID, ev.id));
-  Logger.log(`Deleted ${items.length} events from ${CONFIG.CALENDAR_ID}`);
+  const response = Calendar.Events.list(CONFIG.CALENDAR_ID);
+  const events = response.items || [];
+  events.forEach((event) =>
+    Calendar.Events.remove(CONFIG.CALENDAR_ID, event.id),
+  );
+  Logger.log(`Deleted ${events.length} events from ${CONFIG.CALENDAR_ID}`);
 }
