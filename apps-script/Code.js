@@ -18,6 +18,13 @@ const CONFIG = {
     PropertiesService.getScriptProperties().getProperty("CALENDAR_ID"),
   DATA_SHEET_NAME: "data",
   PERIOD_SHEET_NAME: "period",
+  // Column A keys of the data sheet. HISTORY and PREDICTIONS are also the private
+  // extended property names on existing calendar events, so their values must not change.
+  KEYS: {
+    PERIOD_LENGTH: "PERIOD_LENGTH",
+    HISTORY: "HISTORY",
+    PREDICTIONS: "PREDICTIONS",
+  },
   ACTUAL_TITLE: "🩸",
   PREDICTED_TITLE: "😈",
 };
@@ -29,10 +36,8 @@ function doGet() {
 
 /** Called from the page with google.script.run: the PERIOD_LENGTH value of the data sheet. */
 function getPeriodLength() {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(
-    CONFIG.DATA_SHEET_NAME,
-  );
-  const row = findRow_(sheet, "PERIOD_LENGTH");
+  const sheet = getSheet_(CONFIG.DATA_SHEET_NAME);
+  const row = findRow_(sheet, CONFIG.KEYS.PERIOD_LENGTH);
   return Number(sheet.getRange(row, 2).getValue());
 }
 
@@ -56,9 +61,7 @@ function recordPeriod(start, end) {
  * adding a row at the bottom if the sheet has none left.
  */
 function appendPeriodRow_(start, end) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(
-    CONFIG.PERIOD_SHEET_NAME,
-  );
+  const sheet = getSheet_(CONFIG.PERIOD_SHEET_NAME);
 
   // Last row with anything in start or end; preformatted empty rows don't count
   const maxRows = sheet.getMaxRows();
@@ -108,6 +111,11 @@ function syncRow_(sheet, tag, title) {
   );
 }
 
+/** Identity of an all-day event, shared by the sheet ranges and the calendar events so syncRow_ can match them. */
+function eventKey_(start, endExclusive) {
+  return `${start}|${endExclusive}`;
+}
+
 /** All events on the calendar carrying the private property `tag=true`. */
 function listTagged_(tag) {
   // One page is enough, a tag never has more than a few dozen events
@@ -117,7 +125,7 @@ function listTagged_(tag) {
   // Only all-day events have start.date / end.date; anything else never matches a key
   return (res.items || []).map((ev) => ({
     id: ev.id,
-    key: `${ev.start.date}|${ev.end.date}`,
+    key: eventKey_(ev.start.date, ev.end.date),
   }));
 }
 
@@ -144,7 +152,7 @@ function readRangeRow_(sheet, key) {
         );
       const start = parts[0];
       const endExclusive = nextDay_(parts[1]);
-      ranges.set(`${start}|${endExclusive}`, { start, endExclusive });
+      ranges.set(eventKey_(start, endExclusive), { start, endExclusive });
     });
   return ranges;
 }
@@ -170,17 +178,23 @@ function findRow_(sheet, key) {
   return rowIndex + 1;
 }
 
+/** The sheet named `name` in the bound spreadsheet; throws if there is none. */
+function getSheet_(name) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sheet) throw new Error(`Sheet "${name}" not found`);
+  return sheet;
+}
+
 // Run from the script editor. These names have no trailing _ so they stay in the Run menu.
 
 function syncPeriodsToCalendar() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
   const cal = CalendarApp.getCalendarById(CONFIG.CALENDAR_ID);
   if (!cal)
     throw new Error("Calendar not found or no access: " + CONFIG.CALENDAR_ID);
 
-  const sheet = ss.getSheetByName(CONFIG.DATA_SHEET_NAME);
-  syncRow_(sheet, "HISTORY", CONFIG.ACTUAL_TITLE);
-  syncRow_(sheet, "PREDICTIONS", CONFIG.PREDICTED_TITLE);
+  const sheet = getSheet_(CONFIG.DATA_SHEET_NAME);
+  syncRow_(sheet, CONFIG.KEYS.HISTORY, CONFIG.ACTUAL_TITLE);
+  syncRow_(sheet, CONFIG.KEYS.PREDICTIONS, CONFIG.PREDICTED_TITLE);
 }
 
 function deleteAllEvents() {
