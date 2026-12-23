@@ -21,7 +21,7 @@ period-calendar {
   display: block;
   container-type: inline-size; /* the calendar sizes itself from its own width */
   border-radius: var(--cal-radius);
-  background: var(--cds-layer-01);
+  background: var(--app-layer-01);
   padding: var(--cds-spacing-05);
 
   /* Viewport of exactly one month: header + the most rows a month can need (6) */
@@ -50,7 +50,7 @@ period-calendar {
     top: 0;
     gap: var(--cds-spacing-04);
     z-index: 1;
-    background-color: var(--cds-layer-01);
+    background-color: var(--app-layer-01);
     padding-block-end: var(--cds-spacing-02);
     height: var(--cal-header-height);
   }
@@ -69,7 +69,7 @@ period-calendar {
   }
 
   .cal-weekdays {
-    color: var(--cds-text-secondary);
+    color: var(--app-text-secondary);
     font-size: var(--cds-body-compact-01-font-size);
     line-height: var(--cds-body-compact-01-line-height);
     text-align: center;
@@ -78,15 +78,15 @@ period-calendar {
   /* States only set the custom properties below; the base rules paint them,
      so the order of the state rules doesn't matter. */
   .cal-day {
-    --cal-day-bg: var(--cds-layer-01); /* what the circle sits on */
-    --cal-day-fg: var(--cds-text-primary);
+    --cal-day-bg: var(--app-layer-01); /* what the circle sits on */
+    --cal-day-fg: var(--app-text-primary);
     --cal-circle: transparent;
     --cal-circle-hover: color-mix(
       in oklab,
       var(--cal-day-bg),
-      var(--cds-hover-mix) var(--cds-hover-amount)
+      var(--app-hover-mix) var(--app-hover-amount)
     );
-    --cal-ring: var(--cds-focus);
+    --cal-ring: var(--app-focus);
     /* the range strip behind the day: runs from --cal-strip-edge (at the
        start/end circle's centre) towards --cal-day-bg */
     --cal-strip-dir: to right;
@@ -149,12 +149,12 @@ period-calendar {
     /* locked while a request runs (disabled <fieldset>) */
     &:disabled {
       cursor: not-allowed;
-      --cal-day-fg: var(--cds-text-disabled);
+      --cal-day-fg: var(--app-text-disabled);
     }
 
     /* the strip: full width, inset from neighbouring rows by the padding */
     &[data-in-range] {
-      --cal-day-bg: var(--cds-layer-selected-01);
+      --cal-day-bg: var(--app-layer-selected-01);
       background: linear-gradient(
           var(--cal-strip-dir),
           var(--cal-strip-edge) 50%,
@@ -181,23 +181,24 @@ period-calendar {
     &[data-start],
     &[data-end] {
       --cal-day-fg: var(--cds-text-on-color);
-      --cal-circle: var(--cds-button-primary);
-      --cal-circle-hover: var(--cds-button-primary-hover);
+      --cal-circle: var(--app-button-primary);
+      --cal-circle-hover: var(--app-button-primary-hover);
       /* today's and focus rings sit on the primary circle: use the inset colour */
       --cal-ring: var(--cds-focus-inset);
       font-weight: 600;
 
       /* same as the disabled submit button */
       &:disabled {
-        --cal-day-fg: var(--cds-text-on-color-disabled);
-        --cal-circle: var(--cds-button-disabled);
+        --cal-day-fg: var(--app-text-on-color-disabled);
+        --cal-circle: var(--app-button-disabled);
       }
     }
   }
 
-  /* waiting for the end click: hint that the next click closes the range */
+  /* waiting for the end click: hover previews the in-range colour the next
+     click would give the day */
   &[data-pending] .cal-day:not([data-start]) {
-    --cal-circle-hover: var(--cds-highlight);
+    --cal-circle-hover: var(--app-layer-selected-01);
   }
 
   /* initial data load: dimmed days */

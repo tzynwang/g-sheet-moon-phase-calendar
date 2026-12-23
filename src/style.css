@@ -1,48 +1,59 @@
 @import url("preflight.css") layer(preflight);
 
+/*
+ * Design tokens
+ *
+ * Names and step numbers follow IBM Carbon v11, so Carbon's docs say what each
+ * token is for and which step to reach for next.
+ *   --cds-*  name AND value are Carbon's. Don't edit; to change one, rename it
+ *            to --app-* and say why.
+ *   --app-*  Carbon's role or step, our own value. The reason sits with its group.
+ * Component tokens (--cal-*, --moon-*) live in their own files and are built
+ * from these.
+ */
 :root {
   color-scheme: light dark;
-  --cds-background: light-dark(#fbf7f3, #1c1714);
-  --cds-layer-01: light-dark(#f3ece5, #27201c);
-  /* hover = the colour underneath, darkened on light / lightened on dark (Carbon) */
-  --cds-hover-mix: light-dark(#000, #fff);
-  --cds-hover-amount: 6%;
-  --cds-layer-selected-01: light-dark(#f4dcd2, #4a2d24);
-  --cds-border-subtle-01: light-dark(#e4d8ce, #3a302a);
-  --cds-border-strong-01: light-dark(#9c8a7e, #8a7a70);
-  --cds-text-primary: light-dark(#2e2420, #f3eae3);
-  --cds-text-secondary: light-dark(#6b5b53, #c2b2a8);
-  --cds-text-placeholder: light-dark(#8f7f75, #94857b);
-  --cds-text-disabled: light-dark(#bfb2a8, #5e524b);
-  --cds-text-on-color: #ffffff;
-  --cds-icon-primary: light-dark(#2e2420, #f3eae3);
-  --cds-interactive: light-dark(#a84a33, #e8957c);
-  --cds-focus: light-dark(#a84a33, #f3eae3);
-  --cds-focus-inset: #ffffff;
-  --cds-highlight: light-dark(#f4dcd2, #4a2d24);
-  --cds-button-primary: #b5533a;
-  --cds-button-primary-hover: #a3492f;
-  --cds-button-primary-active: #8a3b28;
+
+  /* Colour: Carbon roles, our values. A warm-shifted ramp in place of Carbon's
+     neutral gray (light ≈ g10, dark ≈ g100) and terracotta in place of
+     blue-60, to suit a personal moon-phase tracker. */
+  --app-background: light-dark(#fbf7f3, #1c1714);
+  --app-layer-01: light-dark(#f3ece5, #27201c);
+  --app-layer-selected-01: light-dark(#f4dcd2, #4a2d24);
+  --app-text-primary: light-dark(#2e2420, #f3eae3);
+  --app-text-secondary: light-dark(#6b5b53, #c2b2a8);
+  --app-text-disabled: light-dark(#bfb2a8, #5e524b);
+  --app-interactive: light-dark(#a84a33, #e8957c);
+  --app-focus: light-dark(#a84a33, #f3eae3);
+  --app-button-primary: #b5533a;
+  --app-button-primary-hover: #a3492f;
+  --app-button-primary-active: #8a3b28;
   /* Carbon: gray-30 / gray-70, text gray-50 on both (warm-shifted) */
-  --cds-button-disabled: light-dark(#d4c8bf, #5e524b);
-  --cds-text-on-color-disabled: #94857b;
-  --cds-button-secondary: light-dark(#4a3b35, #4a3d36);
-  --cds-button-secondary-hover: light-dark(#3b2f2a, #574840);
-  --cds-support-error: light-dark(#b3261e, #ff8a80);
-  --cds-support-success: light-dark(#2f7a46, #7cc994);
-  --cds-notification-background-error: light-dark(#fbe4e1, #3a201d);
-  --cds-notification-background-success: light-dark(#e2f1e6, #1e3125);
-  --cds-duration-fast-01: 70ms; /* Micro-interactions such as button and toggle */
-  --cds-duration-fast-02: 110ms; /* Micro-interactions such as fade*/
+  --app-button-disabled: light-dark(#d4c8bf, #5e524b);
+  --app-text-on-color-disabled: #94857b;
+  --cds-text-on-color: #ffffff;
+  --cds-focus-inset: #ffffff;
+
+  /* Hover: one mix rule in place of Carbon's per-layer *-hover tokens. The
+     colour underneath gets darker on light and lighter on dark, as in Carbon,
+     without a hover token for every surface. */
+  --app-hover-mix: light-dark(#000, #fff);
+  --app-hover-amount: 6%;
+
+  /* Motion: Carbon productive */
+  --cds-duration-fast-01: 70ms; /* micro-interactions such as button and toggle */
+  --cds-duration-fast-02: 110ms; /* micro-interactions such as fade */
   --cds-easing-standard-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cds-easing-entrance-productive: cubic-bezier(0, 0, 0.38, 0.9);
   --cds-easing-exit-productive: cubic-bezier(0.2, 0, 1, 0.9);
-  /* Carbon productive type tokens; heading-compact-01 = body-compact-01 at 600 */
+
+  /* Type: Carbon productive; heading-compact-01 = body-compact-01 at 600 */
   --cds-heading-03-font-size: 20px;
   --cds-heading-03-line-height: 28px;
   --cds-body-compact-01-font-size: 14px;
   --cds-body-compact-01-line-height: 18px;
-  /* Carbon spacing scale: only the steps in use */
+
+  /* Spacing: Carbon scale, only the steps in use */
   --cds-spacing-01: 2px; /* hairline: separates calendar rows, insets day circles */
   --cds-spacing-02: 4px; /* tight: focus-ring inset, header gap above the day grid */
   --cds-spacing-04: 12px; /* related items in a group: month title ↔ weekday row */
@@ -53,9 +64,9 @@
 body {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--cds-background);
+  background: var(--app-background);
   padding: var(--cds-spacing-05);
-  color: var(--cds-text-primary);
+  color: var(--app-text-primary);
 
   @media (min-width: 672px) {
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -99,7 +110,7 @@ button[type="submit"] {
   cursor: pointer;
   margin-top: var(--cds-spacing-08);
   border-radius: 48px;
-  background-color: var(--cds-button-primary);
+  background-color: var(--app-button-primary);
   width: 100%;
   height: 48px;
   color: var(--cds-text-on-color);
@@ -112,17 +123,17 @@ button[type="submit"] {
   }
 
   &:enabled:hover {
-    background-color: var(--cds-button-primary-hover);
+    background-color: var(--app-button-primary-hover);
   }
 
   /* after hover, so a pressed button shows active */
   &:enabled:active {
-    background-color: var(--cds-button-primary-active);
+    background-color: var(--app-button-primary-active);
   }
 
   &:disabled {
     cursor: not-allowed;
-    background-color: var(--cds-button-disabled);
-    color: var(--cds-text-on-color-disabled);
+    background-color: var(--app-button-disabled);
+    color: var(--app-text-on-color-disabled);
   }
 }

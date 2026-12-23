@@ -30,8 +30,8 @@
 
 /* Animation for the inline moon SVG in .cal-loader (see index.html). */
 .moon-svg {
-  --moon-dark: var(--cds-interactive);
-  --moon-light: var(--cds-layer-selected-01);
+  --moon-dark: var(--app-interactive);
+  --moon-light: var(--app-layer-selected-01);
   --moon-duration: 2.5s;
   --moon-easing: cubic-bezier(0.45, 0, 0.25, 1);
 
