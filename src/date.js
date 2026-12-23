@@ -1,6 +1,5 @@
 /** Date helpers. All work in local time, so time zones can't shift a date. */
 
-/** Date -> "yyyy-MM-dd" */
 export const formatYMD = (date) => {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -8,7 +7,6 @@ export const formatYMD = (date) => {
   return `${y}-${m}-${d}`;
 };
 
-/** A new Date `n` days after `date` */
 export const addDays = (date, n) => {
   const next = new Date(date);
   next.setDate(next.getDate() + n);

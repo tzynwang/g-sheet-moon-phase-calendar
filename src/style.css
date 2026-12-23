@@ -54,11 +54,11 @@
   --cds-heading-compact-01-font-weight: 600;
 
   /* Spacing: Carbon scale, only the steps in use */
-  --cds-spacing-01: 2px; /* hairline: separates calendar rows, insets day circles */
-  --cds-spacing-02: 4px; /* tight: focus-ring inset, header gap above the day grid */
-  --cds-spacing-04: 12px; /* related items in a group: month title ↔ weekday row */
-  --cds-spacing-05: 16px; /* container inset: page gutter, calendar padding */
-  --cds-spacing-08: 40px; /* between sections: form content ↔ submit button */
+  --cds-spacing-01: 2px;
+  --cds-spacing-02: 4px;
+  --cds-spacing-04: 12px;
+  --cds-spacing-05: 16px;
+  --cds-spacing-08: 40px;
   /* Focus ring drawn inside the element's edge. Carbon has no token for this
      offset, so it is ours, built from its spacing step. */
   --app-focus-inset: calc(-1 * var(--cds-spacing-02));

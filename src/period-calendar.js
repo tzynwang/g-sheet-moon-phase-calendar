@@ -10,7 +10,6 @@ const MONTH_TITLE_FORMAT = new Intl.DateTimeFormat("en-US", {
   month: "short",
 });
 
-/** Element with optional class and text */
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
   if (className) node.className = className;
