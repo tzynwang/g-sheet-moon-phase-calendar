@@ -5,17 +5,13 @@ import "./period-calendar.js";
 const DEFAULT_PERIOD_LENGTH = 7;
 
 const calendar = document.querySelector("period-calendar");
-const start = document.getElementById("start");
-const end = document.getElementById("end");
 const form = document.querySelector("form");
 const fieldset = form.querySelector("fieldset");
 const submit = form.querySelector("button[type=submit]");
 
-/** Copy the calendar's range into the hidden inputs; submit only with a full range. */
-const syncRange = (startValue, endValue) => {
-  start.value = startValue ?? "";
-  end.value = endValue ?? "";
-  submit.disabled = !startValue || !endValue;
+/** Submit only with a full range. */
+const toggleSubmit = (start, end) => {
+  submit.disabled = !start || !end;
 };
 
 /* The fieldset and calendar become available after the period length has loaded */
@@ -28,7 +24,7 @@ const initialize = async () => {
   // The range is inclusive: a period of N days ends N - 1 days after it starts
   const endValue = formatYMD(addDays(today, periodLength - 1));
   calendar.setRange(startValue, endValue);
-  syncRange(startValue, endValue);
+  toggleSubmit(startValue, endValue);
   calendar.removeAttribute("data-loading");
   fieldset.disabled = false;
 };
@@ -37,7 +33,7 @@ const handleSubmit = async (e) => {
   e.preventDefault();
   fieldset.disabled = true;
   try {
-    await recordPeriod(start.value, end.value);
+    await recordPeriod(calendar.start, calendar.end);
   } catch (err) {
     alert(`Failed to save: ${err.message || err}`);
   } finally {
@@ -46,7 +42,7 @@ const handleSubmit = async (e) => {
 };
 
 calendar.addEventListener("change", (e) =>
-  syncRange(e.detail.start, e.detail.end),
+  toggleSubmit(e.detail.start, e.detail.end),
 );
 form.addEventListener("submit", handleSubmit);
 initialize();
