@@ -1,20 +1,17 @@
 @import url("preflight.css") layer(preflight);
 
-/*
- * Design tokens
- *
- * Names and step numbers follow IBM Carbon v11, so Carbon's docs say what each
- * token is for and which step to reach for next.
- *   --cds-*  name AND value are Carbon's. Don't edit; to change one, rename it
- *            to --app-* and say why.
- *   --app-*  Carbon's role or step, our own value. The reason sits with its group.
- * Component tokens live in their own files and are built from these:
- *   --cal-*   <period-calendar>, in period-calendar.css
- *   --moon-*  the loading moon, in moon-loader.css
- */
-:root {
-  color-scheme: light dark;
+/* Page shell for index.html (body, heading, form, submit button) and the design
+   tokens every stylesheet builds on.
 
+   Token names and step numbers follow IBM Carbon v11, so Carbon's docs say what
+   each token is for and which step to reach for next.
+     --cds-*  name AND value are Carbon's. Don't edit; to change one, rename it
+              to --app-* and say why.
+     --app-*  Carbon's role or step, our own value. The reason sits with its group.
+   Component tokens live in their own files and are built from these:
+     --cal-*   <period-calendar>, in period-calendar.css
+     --moon-*  the loading moon, in moon-loader.css */
+:root {
   /* Colour: Carbon roles, our values. A warm-shifted ramp in place of Carbon's
      neutral gray (light ≈ g10, dark ≈ g100) and terracotta in place of
      blue-60, to suit a personal moon-phase tracker. */
@@ -48,11 +45,13 @@
   --cds-easing-entrance-productive: cubic-bezier(0, 0, 0.38, 0.9);
   --cds-easing-exit-productive: cubic-bezier(0.2, 0, 1, 0.9);
 
-  /* Type: Carbon productive; heading-compact-01 = body-compact-01 at 600 */
+  /* Type: Carbon productive; heading-compact-01 is body-compact-01's size and
+     line height at its own weight */
   --cds-heading-03-font-size: 20px;
   --cds-heading-03-line-height: 28px;
   --cds-body-compact-01-font-size: 14px;
   --cds-body-compact-01-line-height: 18px;
+  --cds-heading-compact-01-font-weight: 600;
 
   /* Spacing: Carbon scale, only the steps in use */
   --cds-spacing-01: 2px; /* hairline: separates calendar rows, insets day circles */
@@ -60,6 +59,11 @@
   --cds-spacing-04: 12px; /* related items in a group: month title ↔ weekday row */
   --cds-spacing-05: 16px; /* container inset: page gutter, calendar padding */
   --cds-spacing-08: 40px; /* between sections: form content ↔ submit button */
+  /* Focus ring drawn inside the element's edge. Carbon has no token for this
+     offset, so it is ours, built from its spacing step. */
+  --app-focus-inset: calc(-1 * var(--cds-spacing-02));
+
+  color-scheme: light dark;
 }
 
 body {
@@ -81,13 +85,6 @@ body {
   }
 }
 
-h1 {
-  margin-bottom: var(--cds-spacing-08);
-  font-size: var(--cds-heading-03-font-size);
-  line-height: var(--cds-heading-03-line-height);
-  text-align: center;
-}
-
 form {
   grid-column: 1 / -1;
 
@@ -105,6 +102,13 @@ fieldset {
   min-width: 0;
 }
 
+h1 {
+  margin-bottom: var(--cds-spacing-08);
+  font-size: var(--cds-heading-03-font-size);
+  line-height: var(--cds-heading-03-line-height);
+  text-align: center;
+}
+
 button[type="submit"] {
   transition: background-color var(--cds-duration-fast-01)
     var(--cds-easing-standard-productive);
@@ -120,7 +124,7 @@ button[type="submit"] {
 
   &:focus-visible {
     outline: 1px solid var(--cds-focus-inset);
-    outline-offset: -4px;
+    outline-offset: var(--app-focus-inset);
   }
 
   &:enabled:hover {

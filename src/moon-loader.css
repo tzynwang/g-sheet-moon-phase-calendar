@@ -1,7 +1,17 @@
 /* Initial-load moon, centred over the calendar while it has data-loading.
-   Fades in step with the calendar's dimming (both use duration-fast-02). */
+   Fades in step with the calendar's dimming (both use duration-fast-02).
+   Markup, including the inline moon SVG, lives in index.html. */
 .moon-loader-wrap {
+  /* small beside the calendar, so the dimmed days stay readable */
   --moon-loader-size: 40px;
+  /* the shadowed part, in the accent colour */
+  --moon-dark: var(--app-interactive);
+  /* the lit part, as the in-range strip */
+  --moon-light: var(--app-layer-selected-01);
+  /* one full cycle, new moon to new moon */
+  --moon-duration: 2.5s;
+  /* slows into each phase, so it reads */
+  --moon-easing: cubic-bezier(0.45, 0, 0.25, 1);
 
   position: relative;
 
@@ -9,6 +19,7 @@
     position: absolute;
     visibility: hidden;
     opacity: 0;
+    /* disappearing (load finished): exit easing */
     transition:
       opacity var(--cds-duration-fast-02) var(--cds-easing-exit-productive),
       visibility var(--cds-duration-fast-02);
@@ -17,46 +28,38 @@
     width: var(--moon-loader-size);
     height: var(--moon-loader-size);
     pointer-events: none;
+
+    .moon-base {
+      animation: moon-base-vis var(--moon-duration) step-end infinite;
+      fill: var(--moon-dark);
+    }
+
+    .moon-right {
+      animation: moon-right-half-vis var(--moon-duration) step-end infinite;
+      fill: var(--moon-light);
+    }
+
+    .moon-left {
+      animation: moon-left-half-vis var(--moon-duration) step-end infinite;
+      fill: var(--moon-light);
+    }
+
+    .moon-terminator {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation:
+        moon-terminator-scale var(--moon-duration) var(--moon-easing) infinite,
+        moon-terminator-fill var(--moon-duration) step-end infinite;
+    }
   }
 
   &:has(period-calendar[data-loading]) .moon-loader {
     visibility: visible;
     opacity: 1;
-    /* loader appears: entrance easing (base rule keeps exit easing for hiding) */
+    /* appearing (shown while loading): entrance easing */
     transition:
       opacity var(--cds-duration-fast-02) var(--cds-easing-entrance-productive),
       visibility var(--cds-duration-fast-02);
-  }
-}
-
-/* Animation for the inline moon SVG in .moon-loader (see index.html). */
-.moon-svg {
-  --moon-dark: var(--app-interactive);
-  --moon-light: var(--app-layer-selected-01);
-  --moon-duration: 2.5s;
-  --moon-easing: cubic-bezier(0.45, 0, 0.25, 1);
-
-  .moon-base {
-    animation: moon-base-vis var(--moon-duration) step-end infinite;
-    fill: var(--moon-dark);
-  }
-
-  .moon-right {
-    animation: moon-right-half-vis var(--moon-duration) step-end infinite;
-    fill: var(--moon-light);
-  }
-
-  .moon-left {
-    animation: moon-left-half-vis var(--moon-duration) step-end infinite;
-    fill: var(--moon-light);
-  }
-
-  .moon-terminator {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation:
-      moon-terminator-scale var(--moon-duration) var(--moon-easing) infinite,
-      moon-terminator-fill var(--moon-duration) step-end infinite;
   }
 }
 

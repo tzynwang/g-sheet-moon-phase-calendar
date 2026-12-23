@@ -1,3 +1,5 @@
+/* <period-calendar>: the scrolling month grid that picks a date range. Its
+   markup and data-* API are built and documented in period-calendar.js. */
 period-calendar {
   /* Header height (52px):
        2 × body-compact-01-line-height   title, weekdays
@@ -13,8 +15,6 @@ period-calendar {
   --cal-cell-pad: var(--cds-spacing-01);
   /* concentric: padding + a day circle's radius on a phone */
   --cal-radius: 36px;
-  /* ring drawn inside the day circle's edge */
-  --cal-ring-inset: -4px;
   /* days while the initial load runs */
   --cal-loading-opacity: 0.4;
 
@@ -26,7 +26,7 @@ period-calendar {
 
   /* Viewport of exactly one month: header + the most rows a month can need (6) */
   .cal-viewport {
-    /* fades back in when the initial load finishes */
+    /* appearing (load finished): entrance easing */
     transition: opacity var(--cds-duration-fast-02)
       var(--cds-easing-entrance-productive);
     height: calc(var(--cal-header-height) + 6 * var(--cal-cell));
@@ -56,7 +56,7 @@ period-calendar {
   }
 
   .cal-title {
-    font-weight: 600; /* heading-compact-01 */
+    font-weight: var(--cds-heading-compact-01-font-weight);
     font-size: var(--cds-body-compact-01-font-size);
     line-height: var(--cds-body-compact-01-line-height);
     text-align: center;
@@ -79,14 +79,15 @@ period-calendar {
      so the order of the state rules doesn't matter. */
   .cal-day {
     --cal-day-bg: var(--app-layer-01); /* what the circle sits on */
-    --cal-day-fg: var(--app-text-primary);
-    --cal-circle: transparent;
+    --cal-day-fg: var(--app-text-primary); /* the day number */
+    --cal-circle: transparent; /* no circle until a state gives one */
+    /* one hover step from what the circle sits on, as Carbon's *-hover tokens */
     --cal-circle-hover: color-mix(
       in oklab,
       var(--cal-day-bg),
       var(--app-hover-mix) var(--app-hover-amount)
     );
-    --cal-ring: var(--app-focus);
+    --cal-ring: var(--app-focus); /* today's dashed ring and the focus ring */
     /* the range strip behind the day: runs from --cal-strip-edge (at the
        start/end circle's centre) towards --cal-day-bg */
     --cal-strip-dir: to right;
@@ -123,7 +124,7 @@ period-calendar {
 
     &::after {
       outline-color: var(--cal-ring);
-      outline-offset: var(--cal-ring-inset);
+      outline-offset: var(--app-focus-inset);
     }
 
     &:hover:not(:disabled)::before {
@@ -148,8 +149,9 @@ period-calendar {
 
     /* locked while a request runs (disabled <fieldset>) */
     &:disabled {
-      cursor: not-allowed;
       --cal-day-fg: var(--app-text-disabled);
+
+      cursor: not-allowed;
     }
 
     /* the strip: full width, inset from neighbouring rows by the padding */
@@ -185,7 +187,7 @@ period-calendar {
       --cal-circle-hover: var(--app-button-primary-hover);
       /* today's and focus rings sit on the primary circle: use the inset colour */
       --cal-ring: var(--cds-focus-inset);
-      font-weight: 600;
+      font-weight: var(--cds-heading-compact-01-font-weight);
 
       /* same as the disabled submit button */
       &:disabled {
@@ -204,7 +206,7 @@ period-calendar {
   /* initial data load: dimmed days */
   &[data-loading] .cal-viewport {
     opacity: var(--cal-loading-opacity);
-    /* dimming leaves the full-opacity state: exit easing */
+    /* disappearing (dimmed while loading): exit easing */
     transition: opacity var(--cds-duration-fast-02)
       var(--cds-easing-exit-productive);
   }
