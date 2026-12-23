@@ -32,7 +32,8 @@ function getPeriodLength() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(
     CONFIG.DATA_SHEET_NAME,
   );
-  return Number(readValue_(sheet, "PERIOD_LENGTH"));
+  const row = findRow_(sheet, "PERIOD_LENGTH");
+  return Number(sheet.getRange(row, 2).getValue());
 }
 
 /**
@@ -144,13 +145,11 @@ function listTagged_(tag) {
  * (column B onward, blanks skipped) into Map key -> {start, endExclusive} as yyyy-MM-dd.
  */
 function readRangeRow_(sheet, key) {
-  const rowIndex = findRow_(sheet, key);
+  const row = findRow_(sheet, key);
 
   const lastCol = sheet.getLastColumn();
   if (lastCol < 2) return new Map();
-  const values = sheet
-    .getRange(rowIndex + 1, 2, 1, lastCol - 1)
-    .getDisplayValues()[0];
+  const values = sheet.getRange(row, 2, 1, lastCol - 1).getDisplayValues()[0];
 
   const ranges = new Map();
   values
@@ -169,7 +168,7 @@ function readRangeRow_(sheet, key) {
   return ranges;
 }
 
-/** 0-based index of the row whose column A is `key`; throws if there is none. */
+/** Sheet row number (1-based, as getRange expects) whose column A is `key`; throws if there is none. */
 function findRow_(sheet, key) {
   const keys = sheet
     .getRange(1, 1, sheet.getLastRow(), 1)
@@ -180,12 +179,7 @@ function findRow_(sheet, key) {
     throw new Error(
       `"${key}" not found in column A of "${CONFIG.DATA_SHEET_NAME}"`,
     );
-  return rowIndex;
-}
-
-/** The column B value of the row whose column A is `key`. */
-function readValue_(sheet, key) {
-  return sheet.getRange(findRow_(sheet, key) + 1, 2).getValue();
+  return rowIndex + 1;
 }
 
 /** "yyyy-MM-dd" -> the following day, computed in UTC so time zones can't shift it */
