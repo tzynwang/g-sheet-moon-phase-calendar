@@ -1,6 +1,5 @@
-import "./period-calendar.css";
-
 import { formatYMD } from "./date.js";
+import "./period-calendar.css";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
