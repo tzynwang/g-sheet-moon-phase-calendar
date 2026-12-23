@@ -28,20 +28,21 @@ const nextRange = ({ start, end }, date) => {
  * <period-calendar>: a date range picker showing the current and next month, stacked.
  *
  * No shadow DOM: styled by period-calendar.css through the classes and data-attributes below.
- *   - on the element: data-pending while waiting for the end click;
- *                     data-loading (set by the page) dims the days under a spinner
- *   - .cal-viewport:  the scrolling box inside the element, holding the .cal-month sections
- *   - on .cal-day:    data-today, data-start, data-end, data-in-range
  *
- * Each click starts a new pair: the first click sets start, the second sets end
- * (swapped if earlier than start). Fires `change` with detail {start, end}
- * ("yyyy-MM-dd" strings, end null while pending) after every click.
+ * - on the element: data-pending while waiting for the end click; data-loading (set by the page)
+ *   dims the days under a spinner.
+ * - .cal-viewport: the scrolling box inside the element, holding the .cal-month sections.
+ * - on .cal-day: data-today, data-start, data-end, data-in-range.
  *
- * A form control: inside a <form> it adds "start" and "end" fields to the form data,
- * each left out while unset.
+ * Each click starts a new pair: the first click sets start, the second sets end (swapped if
+ * earlier than start). Fires `change` with detail {start, end} ("yyyy-MM-dd" strings, end null
+ * while pending) after every click.
  *
- * The days are built once on connect; later changes only toggle their data-attributes,
- * so scroll position and focus survive a click.
+ * A form control: inside a <form> it adds "start" and "end" fields to the form data, each left
+ * out while unset.
+ *
+ * The days are built once on connect; later changes only toggle their data-attributes, so scroll
+ * position and focus survive a click.
  */
 class PeriodCalendar extends HTMLElement {
   static formAssociated = true;

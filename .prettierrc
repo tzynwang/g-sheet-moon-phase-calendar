@@ -1,3 +1,7 @@
 {
-  "plugins": ["prettier-plugin-css-order"]
+  "plugins": ["prettier-plugin-css-order", "prettier-plugin-jsdoc"],
+  "jsdocPrintWidth": 97,
+  "jsdocCommentLineStrategy": "keep",
+  "jsdocCapitalizeDescription": false,
+  "jsdocDescriptionWithDot": true
 }

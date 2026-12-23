@@ -1,27 +1,30 @@
 /**
- * Serves the period tracker page, records each new period in the sheet, then mirrors
- * the data sheet's HISTORY and PREDICTIONS rows onto Google Calendar.
+ * Serves the period tracker page, records each new period in the sheet, then mirrors the data
+ * sheet's HISTORY and PREDICTIONS rows onto Google Calendar.
  *
  * Called by the page:
- *   doGet()                  serves the built page
- *   getPeriodLength()        PERIOD_LENGTH from the data sheet
- *   recordPeriod(start, end) appends the period, then calls syncPeriodsToCalendar
+ *
+ * - doGet(): serves the built page.
+ * - getPeriodLength(): PERIOD_LENGTH from the data sheet.
+ * - recordPeriod(start, end): appends the period, then calls syncPeriodsToCalendar.
  *
  * Run from the script editor (bottom of the file):
- *   syncPeriodsToCalendar()  mirrors HISTORY and PREDICTIONS onto the calendar
- *   deleteAllEvents()        empties the calendar
+ *
+ * - syncPeriodsToCalendar(): mirrors HISTORY and PREDICTIONS onto the calendar.
+ * - deleteAllEvents(): empties the calendar.
  *
  * Sheet layout expected:
- *   period: start | end     (date cells, oldest at top, newest at bottom,
- *                            format as custom date and time YYYY/MM/DD)
- *   data:   key   | value   (PERIOD_LENGTH, CYCLE_LENGTH, HISTORY, PREDICTIONS)
  *
- *   - HISTORY: the latest period history
- *   - PREDICTIONS: the PREDICTION_COUNT set of predicted future periods
+ * - period: start | end (date cells, oldest at top, newest at bottom, format as custom date and
+ *   time YYYY/MM/DD)
+ * - data: key | value (PERIOD_LENGTH, CYCLE_LENGTH, HISTORY, PREDICTIONS)
  *
- * HISTORY / PREDICTIONS rows hold values like "yyyy-MM-dd~yyyy-MM-dd" from column B onward.
- * Each calendar event is tagged with a private extended property named after its row
- * (HISTORY=true or PREDICTIONS=true), and the calendar is made to mirror each row exactly.
+ *   - HISTORY: the latest period history.
+ *   - PREDICTIONS: the PREDICTION_COUNT set of predicted future periods.
+ *
+ * HISTORY / PREDICTIONS rows hold values like "yyyy-MM-dd~yyyy-MM-dd" from column B onward. Each
+ * calendar event is tagged with a private extended property named after its row (HISTORY=true or
+ * PREDICTIONS=true), and the calendar is made to mirror each row exactly.
  */
 
 const CONFIG = {
@@ -68,8 +71,8 @@ function recordPeriod(start, end) {
 }
 
 /**
- * Write a period ("yyyy-MM-dd" strings) to the first empty row after the last filled
- * start/end row of the period sheet, adding a row at the bottom if the sheet has none left.
+ * Write a period ("yyyy-MM-dd" strings) to the first empty row after the last filled start/end
+ * row of the period sheet, adding a row at the bottom if the sheet has none left.
  */
 function appendPeriodRow_(start, end) {
   const sheet = getSheet_(CONFIG.PERIOD_SHEET_NAME);
@@ -88,8 +91,8 @@ function appendPeriodRow_(start, end) {
 }
 
 /**
- * Make the events tagged `tag` match the ranges in the data row `tag`:
- * delete events whose dates aren't in the row, create ranges with no event.
+ * Make the events tagged `tag` match the ranges in the data row `tag`: delete events whose dates
+ * aren't in the row, create ranges with no event.
  */
 function syncRow_(sheet, tag, title) {
   const wantedRanges = readRangeRow_(sheet, tag); // Map key -> {start, endExclusive}
@@ -115,7 +118,7 @@ function syncRow_(sheet, tag, title) {
       {
         summary: title,
         start: { date: range.start },
-        end: { date: range.endExclusive }, // all-day end is exclusive
+        end: { date: range.endExclusive }, // All-day end is exclusive
         extendedProperties: { private: { [tag]: "true" } },
       },
       CONFIG.CALENDAR_ID,
@@ -128,8 +131,8 @@ function syncRow_(sheet, tag, title) {
 }
 
 /**
- * Identity of an all-day event, shared by the sheet ranges and the calendar events so
- * syncRow_ can match them.
+ * Identity of an all-day event, shared by the sheet ranges and the calendar events so syncRow_
+ * can match them.
  */
 function eventKey_(start, endExclusive) {
   return `${start}|${endExclusive}`;
@@ -149,8 +152,8 @@ function listTagged_(tag) {
 }
 
 /**
- * Find the row whose column A is `key` and parse its "yyyy-MM-dd~yyyy-MM-dd" values
- * (column B onward, blanks skipped) into Map key -> {start, endExclusive} as yyyy-MM-dd.
+ * Find the row whose column A is `key` and parse its "yyyy-MM-dd~yyyy-MM-dd" values (column B
+ * onward, blanks skipped) into Map key -> {start, endExclusive} as yyyy-MM-dd.
  */
 function readRangeRow_(sheet, key) {
   const row = findRow_(sheet, key);
@@ -186,8 +189,8 @@ function nextDay_(iso) {
 }
 
 /**
- * Sheet row number (1-based, as getRange expects) whose column A is `key`; throws if there
- * is none.
+ * Sheet row number (1-based, as getRange expects) whose column A is `key`; throws if there is
+ * none.
  */
 function findRow_(sheet, key) {
   const keys = sheet
@@ -196,9 +199,7 @@ function findRow_(sheet, key) {
     .map(([columnA]) => String(columnA).trim());
   const rowIndex = keys.indexOf(key);
   if (rowIndex === -1)
-    throw new Error(
-      `"${key}" not found in column A of "${sheet.getName()}"`,
-    );
+    throw new Error(`"${key}" not found in column A of "${sheet.getName()}"`);
   return rowIndex + 1;
 }
 
