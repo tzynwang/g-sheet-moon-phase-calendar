@@ -1,6 +1,5 @@
 import { getPeriodLength, recordPeriod } from "./api.js";
 import { addDays, formatYMD } from "./date.js";
-import "./moon-phase.css";
 import "./period-calendar.js";
 
 const DEFAULT_PERIOD_LENGTH = 7;

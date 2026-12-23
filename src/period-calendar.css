@@ -1,9 +1,3 @@
-/* the loading fade, shared by the calendar and its loader (.cal-wrap) */
-period-calendar,
-.cal-wrap {
-  --cal-fade: var(--cds-duration-fast-02);
-}
-
 period-calendar {
   /* Header height (52px):
        2 × body-compact-01-line-height   title, weekdays
@@ -33,7 +27,8 @@ period-calendar {
   /* Viewport of exactly one month: header + the most rows a month can need (6) */
   .cal-viewport {
     /* fades back in when the initial load finishes */
-    transition: opacity var(--cal-fade) var(--cds-easing-entrance-productive);
+    transition: opacity var(--cds-duration-fast-02)
+      var(--cds-easing-entrance-productive);
     height: calc(var(--cal-header-height) + 6 * var(--cal-cell));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -205,39 +200,11 @@ period-calendar {
     --cal-circle-hover: var(--cds-highlight);
   }
 
-  /* initial data load: dimmed days under the moon-phase loader (.cal-loader) */
+  /* initial data load: dimmed days */
   &[data-loading] .cal-viewport {
     opacity: var(--cal-loading-opacity);
     /* dimming leaves the full-opacity state: exit easing */
-    transition: opacity var(--cal-fade) var(--cds-easing-exit-productive);
-  }
-}
-
-/* initial-load moon animation, centred over the calendar */
-.cal-wrap {
-  --cal-loader-size: 40px;
-  position: relative;
-
-  .cal-loader {
-    position: absolute;
-    visibility: hidden;
-    opacity: 0;
-    transition:
-      opacity var(--cal-fade) var(--cds-easing-exit-productive),
-      visibility var(--cal-fade);
-    margin: auto;
-    inset: 0;
-    width: var(--cal-loader-size);
-    height: var(--cal-loader-size);
-    pointer-events: none;
-  }
-
-  &:has(period-calendar[data-loading]) .cal-loader {
-    visibility: visible;
-    opacity: 1;
-    /* loader appears: entrance easing (base rule keeps exit easing for hiding) */
-    transition:
-      opacity var(--cal-fade) var(--cds-easing-entrance-productive),
-      visibility var(--cal-fade);
+    transition: opacity var(--cds-duration-fast-02)
+      var(--cds-easing-exit-productive);
   }
 }
