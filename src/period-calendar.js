@@ -45,6 +45,7 @@ const nextRange = ({ start, end }, date) => {
 class PeriodCalendar extends HTMLElement {
   start = null;
   end = null;
+  #days = [];
 
   connectedCallback() {
     this.#build();
@@ -67,8 +68,8 @@ class PeriodCalendar extends HTMLElement {
     const day = e.target.closest(".cal-day");
     if (!day) return;
 
-    Object.assign(this, nextRange(this, day.dataset.date));
-    this.#paint();
+    const { start, end } = nextRange(this, day.dataset.date);
+    this.setRange(start, end);
     this.dispatchEvent(
       new CustomEvent("change", {
         detail: { start: this.start, end: this.end },
@@ -89,9 +90,9 @@ class PeriodCalendar extends HTMLElement {
     viewport.append(...months.map((m) => this.#buildMonth(m)));
     this.replaceChildren(viewport);
 
-    this.days = [...viewport.querySelectorAll(".cal-day")];
+    this.#days = [...viewport.querySelectorAll(".cal-day")];
     // Days are in date order and today is in the first month, so day N sits at index N - 1
-    this.days[now.getDate() - 1].toggleAttribute("data-today", true);
+    this.#days[now.getDate() - 1].toggleAttribute("data-today", true);
   }
 
   #buildMonth(monthDate) {
@@ -128,7 +129,7 @@ class PeriodCalendar extends HTMLElement {
     const { start, end } = this;
     const hasRange = start !== null && end !== null;
     this.toggleAttribute("data-pending", start !== null && end === null);
-    for (const day of this.days) {
+    for (const day of this.#days) {
       const date = day.dataset.date;
       day.toggleAttribute("data-start", date === start);
       day.toggleAttribute("data-end", date === end);
