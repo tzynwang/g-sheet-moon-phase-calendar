@@ -36,15 +36,11 @@ Shared tokens are `--cds-*` and `--app-*`, defined in `style.css`.
 
 ## Comments
 
+General format is in `comments.md`. In stylesheets also:
+
 - **Header:** what the file styles, and where its markup or API lives.
 - **Tokens:** each says why it has its value. Put the comment at the end of the line, or on
   the line above when an end-of-line comment would make Prettier wrap the value.
-- **Multi-line:** indent continuation lines to the text, and close with `*/` on the last line:
-
-  ```css
-  /* First line of the comment,
-     continued here. */
-  ```
 
 ## Exceptions
 
