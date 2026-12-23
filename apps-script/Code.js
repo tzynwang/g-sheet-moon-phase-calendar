@@ -1,5 +1,15 @@
 /**
- * Sync the "period" information into Google Calendar.
+ * Serves the period tracker page, records each new period in the sheet, then mirrors
+ * the data sheet's HISTORY and PREDICTIONS rows onto Google Calendar.
+ *
+ * Called by the page:
+ *   doGet()                  serves the built page
+ *   getPeriodLength()        PERIOD_LENGTH from the data sheet
+ *   recordPeriod(start, end) appends the period, then calls syncPeriodsToCalendar
+ *
+ * Run from the script editor (bottom of the file):
+ *   syncPeriodsToCalendar()  mirrors HISTORY and PREDICTIONS onto the calendar
+ *   deleteAllEvents()        empties the calendar
  *
  * Sheet layout expected:
  *   period: start | end     (date cells, oldest at top, newest at bottom, format as custom date and time YYYY/MM/DD)
