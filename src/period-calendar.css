@@ -157,6 +157,7 @@ period-calendar {
     /* The strip: full width, inset from neighbouring rows by the padding */
     &[data-in-range] {
       --cal-day-bg: var(--app-layer-selected-01);
+
       background: linear-gradient(
           var(--cal-strip-dir),
           var(--cal-strip-edge) 50%,
@@ -187,6 +188,7 @@ period-calendar {
       --cal-circle-hover: var(--app-button-primary-hover);
       /* Today's and focus rings sit on the primary circle: use the inset colour */
       --cal-ring: var(--cds-focus-inset);
+
       font-weight: var(--cds-heading-compact-01-font-weight);
 
       /* Same as the disabled submit button */

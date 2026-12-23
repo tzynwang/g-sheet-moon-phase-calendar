@@ -5,44 +5,19 @@ paths:
 
 # CSS file layout
 
-Every stylesheet has the same shape, so you know where to look before opening one.
+Every stylesheet has the same shape, so you know where to look before you open one. Stylelint (`stylelint.config.js`) checks most of it; this file covers what it can't.
 
-## Skeleton
+## Shape
 
-```css
-/* What this file styles, and where its markup or API lives. */
-root-selector {
-  --prefix-token: …; /* why this value */
+Header comment, then one root rule `.prefix-root`. Inside it: `--prefix-*` tokens, blank line, own properties, children, host states (`&[data-*]`, `&:has(…)`). `@keyframes` last.
 
-  own box properties
+## Rules the linter can't check
 
-  children, in DOM order
-  host states (&[data-*], &:has(…)), last
-}
-
-@keyframes …
-```
-
-- One root rule per file; nest everything else inside it.
-- In every rule, custom properties come first, then a blank line, then ordinary properties.
-- Children follow the order they appear in the markup; host states come after all children.
-- `@keyframes` go at the end of the file.
-
-## Naming
-
-Give each file its own class and token prefix (`.cal-*` and `--cal-*` in
-`period-calendar.css`), so a class in the markup tells you which file styles it.
-Shared tokens are `--cds-*` and `--app-*`, defined in `style.css`.
-
-## Comments
-
-General format is in `comments.md`. In stylesheets also:
-
-- **Header:** what the file styles, and where its markup or API lives.
-- **Tokens:** each says why it has its value. Put the comment at the end of the line, or on
-  the line above when an end-of-line comment would make Prettier wrap the value.
+- **Children:** nest them in the order they appear in the markup.
+- **Header comment:** say what the file styles and where its markup or API lives.
+- **Token comments:** say why each token has its value. Put the comment at the end of the line, or on the line above when an end-of-line comment would make Prettier wrap the value.
 
 ## Exceptions
 
+- `style.css` holds the shared tokens and bare-element styles, so it has several root rules and no prefix of its own.
 - `preflight.css` is vendored: leave it as it is.
-- `style.css` styles bare elements and defines the shared tokens, so it has several root rules (in DOM order) and no prefix of its own.
