@@ -1,5 +1,5 @@
 import { getPeriodLength, recordPeriod } from "./api.js";
-import { addDays, formatYMD } from "./date.js";
+import { addDays, formatPeriod, formatYMD } from "./date.js";
 import "./period-calendar.js";
 
 const DEFAULT_PERIOD_LENGTH = 7;
@@ -8,6 +8,9 @@ const calendar = document.querySelector("period-calendar");
 const form = document.querySelector("form");
 const fieldset = form.querySelector("fieldset");
 const submit = form.querySelector("button[type=submit]");
+const notification = document.querySelector(".notification");
+const notificationPeriod = notification.querySelector(".notification-period");
+const notificationClose = notification.querySelector(".notification-close");
 
 /** The picked range as {start, end}; either is missing while unset. */
 const readRange = () => Object.fromEntries(new FormData(form));
@@ -35,12 +38,23 @@ const initialize = async () => {
   toggleSubmit();
 };
 
+const showNotification = (start, end) => {
+  notificationPeriod.textContent = formatPeriod(start, end);
+  notification.hidden = false;
+};
+
+const hideNotification = () => {
+  notification.hidden = true;
+};
+
 const handleSubmit = async (e) => {
   e.preventDefault();
   const { start, end } = readRange();
   fieldset.disabled = true;
+  hideNotification();
   try {
     await recordPeriod(start, end);
+    showNotification(start, end);
   } catch (err) {
     alert(`Failed to save: ${err.message || err}`);
   } finally {
@@ -50,4 +64,6 @@ const handleSubmit = async (e) => {
 
 form.addEventListener("change", toggleSubmit);
 form.addEventListener("submit", handleSubmit);
+calendar.addEventListener("change", hideNotification);
+notificationClose.addEventListener("click", hideNotification);
 initialize();
