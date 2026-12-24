@@ -5,23 +5,6 @@ const {
   utils: { report, ruleMessages },
 } = stylelint;
 
-/** Report a stylesheet whose root holds more than one rule. */
-const oneRootRule = createPlugin(
-  "local/one-root-rule",
-  (enabled) => (root, result) => {
-    if (!enabled) return;
-    const rootRules = root.nodes.filter((node) => node.type === "rule");
-    for (const extra of rootRules.slice(1)) {
-      report({
-        ruleName: "local/one-root-rule",
-        result,
-        node: extra,
-        message: "Nest this rule inside the file's one root rule.",
-      });
-    }
-  },
-);
-
 /** Report a root rule that follows `@keyframes`, which belong at the end of the file. */
 const keyframesLast = createPlugin(
   "local/keyframes-last",
@@ -106,18 +89,24 @@ export default {
   plugins: [
     "stylelint-order",
     "@stylistic/stylelint-plugin",
-    oneRootRule,
     keyframesLast,
     headerComment,
     filePrefix,
   ],
   rules: {
-    "local/one-root-rule": true,
     "local/keyframes-last": true,
     "local/header-comment": true,
     "local/file-prefix": true,
-    // Tokens, own properties, children (including `&::` pseudo-elements), then host states (`&[…]`,
-    // `&:…`)
+    // Nest only the parent's states (`&[…]`, `&:…`) and pseudo-elements (`&::…`)
+    "selector-nested-pattern": [
+      "^&[:\\[]",
+      {
+        splitList: true,
+        message:
+          "Nest only states and pseudo-elements (`&:…`, `&[…]`); move this rule to the root.",
+      },
+    ],
+    // Tokens, own properties, pseudo-elements (`&::…`), then states (`&[…]`, `&:…`)
     "order/order": [
       "custom-properties",
       "declarations",
@@ -148,9 +137,9 @@ export default {
   },
   overrides: [
     {
-      // Bare elements and the shared --cds-* and --app-* tokens: several roots, no prefix
+      // Bare elements and the shared --cds-* and --app-* tokens: no prefix
       files: ["src/style.css"],
-      rules: { "local/one-root-rule": null, "local/file-prefix": null },
+      rules: { "local/file-prefix": null },
     },
   ],
 };

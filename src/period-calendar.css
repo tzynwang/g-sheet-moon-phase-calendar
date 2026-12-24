@@ -24,181 +24,6 @@ period-calendar {
   background: var(--app-layer-01);
   padding: var(--cds-spacing-05);
 
-  /* Viewport of exactly one month: header + the most rows a month can need (6) */
-  .cal-viewport {
-    /* Appearing (load finished): entrance easing */
-    transition: opacity var(--cds-duration-fast-02)
-      var(--cds-easing-entrance-productive);
-    height: calc(var(--cal-header-height) + 6 * var(--cal-cell));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scroll-snap-type: y mandatory;
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-
-  .cal-month {
-    min-height: 100%; /* One month per "page" */
-    scroll-snap-align: start;
-  }
-
-  .cal-header {
-    display: grid;
-    position: sticky;
-    top: 0;
-    gap: var(--cds-spacing-04);
-    z-index: 1;
-    background-color: var(--app-layer-01);
-    padding-block-end: var(--cds-spacing-02);
-    height: var(--cal-header-height);
-  }
-
-  .cal-title {
-    font-weight: var(--cds-heading-compact-01-font-weight);
-    font-size: var(--cds-body-compact-01-font-size);
-    line-height: var(--cds-body-compact-01-line-height);
-    text-align: center;
-  }
-
-  .cal-weekdays,
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-  }
-
-  .cal-weekdays {
-    color: var(--app-text-secondary);
-    font-size: var(--cds-body-compact-01-font-size);
-    line-height: var(--cds-body-compact-01-line-height);
-    text-align: center;
-  }
-
-  /* States only set the custom properties below; the base rules paint them,
-     so the order of the state rules doesn't matter. */
-  .cal-day {
-    --cal-day-bg: var(--app-layer-01); /* What the circle sits on */
-    --cal-day-fg: var(--app-text-primary); /* The day number */
-    --cal-circle: transparent; /* No circle until a state gives one */
-    /* One hover step from what the circle sits on, as Carbon's *-hover tokens */
-    --cal-circle-hover: color-mix(
-      in oklab,
-      var(--cal-day-bg),
-      var(--app-hover-mix) var(--app-hover-amount)
-    );
-    --cal-ring: var(--app-focus); /* Today's dashed ring and the focus ring */
-    /* The range strip behind the day: runs from --cal-strip-edge (at the
-       start/end circle's centre) towards --cal-day-bg */
-    --cal-strip-dir: to right;
-    --cal-strip-edge: var(--cal-day-bg);
-
-    position: relative;
-    cursor: pointer;
-    isolation: isolate; /* Keeps ::before above the strip, below the text */
-    padding-block: var(--cal-cell-pad);
-    aspect-ratio: 1;
-    color: var(--cal-day-fg);
-    font-size: var(--cds-body-compact-01-font-size);
-    line-height: var(--cds-body-compact-01-line-height);
-
-    /* A circle inside the block padding: ::before is the fill, ::after the ring */
-    &::before,
-    &::after {
-      position: absolute;
-      inset-block: var(--cal-cell-pad);
-      left: 50%;
-      translate: -50% 0;
-      border-radius: 50%;
-      aspect-ratio: 1;
-      pointer-events: none;
-      content: "";
-    }
-
-    &::before {
-      z-index: -1;
-      transition: background-color var(--cds-duration-fast-01)
-        var(--cds-easing-standard-productive);
-      background: var(--cal-circle);
-    }
-
-    &::after {
-      outline-color: var(--cal-ring);
-      outline-offset: var(--app-focus-inset);
-    }
-
-    &:hover:not(:disabled)::before {
-      background: var(--cal-circle-hover);
-    }
-
-    &[data-today]::after {
-      outline-style: dashed;
-      outline-width: 1px;
-    }
-
-    &:focus-visible {
-      /* Hide the native ring; the circle replaces it. Transparent, not
-         `none`, so forced-colors mode still paints a ring. */
-      outline: 1px solid transparent;
-
-      &::after {
-        outline-style: solid;
-        outline-width: 1px;
-      }
-    }
-
-    /* Locked while a request runs (disabled <fieldset>) */
-    &:disabled {
-      --cal-day-fg: var(--app-text-disabled);
-
-      cursor: not-allowed;
-    }
-
-    /* The strip: full width, inset from neighbouring rows by the padding */
-    &[data-in-range] {
-      --cal-day-bg: var(--app-layer-selected-01);
-
-      background: linear-gradient(
-          var(--cal-strip-dir),
-          var(--cal-strip-edge) 50%,
-          var(--cal-day-bg) 50%
-        )
-        content-box;
-    }
-
-    /* The strip leaves the start/end circle towards the rest of the range */
-    &[data-start] {
-      --cal-strip-edge: transparent;
-    }
-
-    &[data-end] {
-      --cal-strip-dir: to left;
-      --cal-strip-edge: transparent;
-    }
-
-    /* A one-day range: just the circle */
-    &[data-start][data-end] {
-      background: none;
-    }
-
-    &[data-start],
-    &[data-end] {
-      --cal-day-fg: var(--cds-text-on-color);
-      --cal-circle: var(--app-button-primary);
-      --cal-circle-hover: var(--app-button-primary-hover);
-      /* Today's and focus rings sit on the primary circle: use the inset colour */
-      --cal-ring: var(--cds-focus-inset);
-
-      font-weight: var(--cds-heading-compact-01-font-weight);
-
-      /* Same as the disabled submit button */
-      &:disabled {
-        --cal-day-fg: var(--app-text-on-color-disabled);
-        --cal-circle: var(--app-button-disabled);
-      }
-    }
-  }
-
   /* Waiting for the end click: hover previews the in-range colour the next
      click would give the day */
   &[data-pending] .cal-day:not([data-start]) {
@@ -211,5 +36,180 @@ period-calendar {
     /* Disappearing (dimmed while loading): exit easing */
     transition: opacity var(--cds-duration-fast-02)
       var(--cds-easing-exit-productive);
+  }
+}
+
+/* Viewport of exactly one month: header + the most rows a month can need (6) */
+.cal-viewport {
+  /* Appearing (load finished): entrance easing */
+  transition: opacity var(--cds-duration-fast-02)
+    var(--cds-easing-entrance-productive);
+  height: calc(var(--cal-header-height) + 6 * var(--cal-cell));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.cal-month {
+  min-height: 100%; /* One month per "page" */
+  scroll-snap-align: start;
+}
+
+.cal-header {
+  display: grid;
+  position: sticky;
+  top: 0;
+  gap: var(--cds-spacing-04);
+  z-index: 1;
+  background-color: var(--app-layer-01);
+  padding-block-end: var(--cds-spacing-02);
+  height: var(--cal-header-height);
+}
+
+.cal-title {
+  font-weight: var(--cds-heading-compact-01-font-weight);
+  font-size: var(--cds-body-compact-01-font-size);
+  line-height: var(--cds-body-compact-01-line-height);
+  text-align: center;
+}
+
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.cal-weekdays {
+  color: var(--app-text-secondary);
+  font-size: var(--cds-body-compact-01-font-size);
+  line-height: var(--cds-body-compact-01-line-height);
+  text-align: center;
+}
+
+/* States only set the custom properties below; the base rules paint them,
+   so the order of the state rules doesn't matter. */
+.cal-day {
+  --cal-day-bg: var(--app-layer-01); /* What the circle sits on */
+  --cal-day-fg: var(--app-text-primary); /* The day number */
+  --cal-circle: transparent; /* No circle until a state gives one */
+  /* One hover step from what the circle sits on, as Carbon's *-hover tokens */
+  --cal-circle-hover: color-mix(
+    in oklab,
+    var(--cal-day-bg),
+    var(--app-hover-mix) var(--app-hover-amount)
+  );
+  --cal-ring: var(--app-focus); /* Today's dashed ring and the focus ring */
+  /* The range strip behind the day: runs from --cal-strip-edge (at the
+     start/end circle's centre) towards --cal-day-bg */
+  --cal-strip-dir: to right;
+  --cal-strip-edge: var(--cal-day-bg);
+
+  position: relative;
+  cursor: pointer;
+  isolation: isolate; /* Keeps ::before above the strip, below the text */
+  padding-block: var(--cal-cell-pad);
+  aspect-ratio: 1;
+  color: var(--cal-day-fg);
+  font-size: var(--cds-body-compact-01-font-size);
+  line-height: var(--cds-body-compact-01-line-height);
+
+  /* A circle inside the block padding: ::before is the fill, ::after the ring */
+  &::before,
+  &::after {
+    position: absolute;
+    inset-block: var(--cal-cell-pad);
+    left: 50%;
+    translate: -50% 0;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    pointer-events: none;
+    content: "";
+  }
+
+  &::before {
+    z-index: -1;
+    transition: background-color var(--cds-duration-fast-01)
+      var(--cds-easing-standard-productive);
+    background: var(--cal-circle);
+  }
+
+  &::after {
+    outline-color: var(--cal-ring);
+    outline-offset: var(--app-focus-inset);
+  }
+
+  &:hover:not(:disabled)::before {
+    background: var(--cal-circle-hover);
+  }
+
+  &[data-today]::after {
+    outline-style: dashed;
+    outline-width: 1px;
+  }
+
+  &:focus-visible {
+    /* Hide the native ring; the circle replaces it. Transparent, not
+       `none`, so forced-colors mode still paints a ring. */
+    outline: 1px solid transparent;
+
+    &::after {
+      outline-style: solid;
+      outline-width: 1px;
+    }
+  }
+
+  /* Locked while a request runs (disabled <fieldset>) */
+  &:disabled {
+    --cal-day-fg: var(--app-text-disabled);
+
+    cursor: not-allowed;
+  }
+
+  /* The strip: full width, inset from neighbouring rows by the padding */
+  &[data-in-range] {
+    --cal-day-bg: var(--app-layer-selected-01);
+
+    background: linear-gradient(
+        var(--cal-strip-dir),
+        var(--cal-strip-edge) 50%,
+        var(--cal-day-bg) 50%
+      )
+      content-box;
+  }
+
+  /* The strip leaves the start/end circle towards the rest of the range */
+  &[data-start] {
+    --cal-strip-edge: transparent;
+  }
+
+  &[data-end] {
+    --cal-strip-dir: to left;
+    --cal-strip-edge: transparent;
+  }
+
+  /* A one-day range: just the circle */
+  &[data-start][data-end] {
+    background: none;
+  }
+
+  &[data-start],
+  &[data-end] {
+    --cal-day-fg: var(--cds-text-on-color);
+    --cal-circle: var(--app-button-primary);
+    --cal-circle-hover: var(--app-button-primary-hover);
+    /* Today's and focus rings sit on the primary circle: use the inset colour */
+    --cal-ring: var(--cds-focus-inset);
+
+    font-weight: var(--cds-heading-compact-01-font-weight);
+
+    /* Same as the disabled submit button */
+    &:disabled {
+      --cal-day-fg: var(--app-text-on-color-disabled);
+      --cal-circle: var(--app-button-disabled);
+    }
   }
 }
