@@ -1,7 +1,7 @@
 @import url("preflight.css") layer(preflight);
 
-/* Page shell for index.html (body, main, heading, submit button) and the design
-   tokens every stylesheet builds on.
+/* Page shell for index.html (body, main, heading, submit button,
+   notification) and the design tokens every stylesheet builds on.
 
    Token names and step numbers follow IBM Carbon v11, so Carbon's docs say what
    each token is for and which step to reach for next.
@@ -31,6 +31,8 @@
   --app-text-on-color-disabled: #94857b;
   --cds-text-on-color: #ffffff;
   --cds-focus-inset: #ffffff;
+  /* The selected layer's lightness and strength, turned to a moss green */
+  --app-notification-background-success: light-dark(#d9e6d3, #2b3b22);
 
   /* Hover: one mix rule in place of Carbon's per-layer *-hover tokens. The
      colour underneath gets darker on light and lighter on dark, as in Carbon,
@@ -64,7 +66,7 @@
   --app-focus-inset: calc(-1 * var(--cds-spacing-02));
 
   /* Corner radius: the only two in the app, circles aside. */
-  --app-radius-01: 8px; /* Button */
+  --app-radius-01: 8px; /* Button, notification */
   --app-radius-02: 16px; /* Calendar */
 
   color-scheme: light dark;
@@ -144,5 +146,48 @@ button[type="submit"] {
     cursor: not-allowed;
     background-color: var(--app-button-disabled);
     color: var(--app-text-on-color-disabled);
+  }
+}
+
+.notification {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: center;
+  gap: var(--cds-spacing-02);
+  margin-top: var(--cds-spacing-05);
+  border-radius: var(--app-radius-01);
+  background-color: var(--app-notification-background-success);
+  padding-inline-start: 16px;
+  color: var(--app-text-primary);
+  font-size: var(--cds-body-compact-01-font-size);
+  line-height: var(--cds-body-compact-01-line-height);
+}
+
+.notification-title {
+  font-weight: var(--cds-heading-compact-01-font-weight);
+}
+
+.notification-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  transition: background-color var(--cds-duration-fast-01)
+    var(--cds-easing-standard-productive);
+  cursor: pointer;
+  border-radius: var(--app-radius-01);
+  width: 48px;
+  height: 48px;
+
+  &:focus-visible {
+    outline: 1px solid var(--app-focus);
+    outline-offset: var(--app-focus-inset);
+  }
+
+  &:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--app-notification-background-success),
+      var(--app-hover-mix) var(--app-hover-amount)
+    );
   }
 }
