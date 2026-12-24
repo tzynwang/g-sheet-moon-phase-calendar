@@ -63,6 +63,10 @@
      offset, so it is ours, built from its spacing step. */
   --app-focus-inset: calc(-1 * var(--cds-spacing-02));
 
+  /* Corner radius: the only two in the app, circles aside. */
+  --app-radius-01: 8px; /* Button */
+  --app-radius-02: 16px; /* Calendar */
+
   color-scheme: light dark;
 }
 
@@ -114,7 +118,7 @@ button[type="submit"] {
     var(--cds-easing-standard-productive);
   cursor: pointer;
   margin-top: var(--cds-spacing-08);
-  border-radius: 48px;
+  border-radius: var(--app-radius-01);
   background-color: var(--app-button-primary);
   width: 100%;
   height: 48px;
