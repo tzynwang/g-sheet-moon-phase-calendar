@@ -168,7 +168,6 @@ button[type="submit"] {
 
 .notification-close {
   display: grid;
-  flex-shrink: 0;
   place-items: center;
   transition: background-color var(--cds-duration-fast-01)
     var(--cds-easing-standard-productive);
