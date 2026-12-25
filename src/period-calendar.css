@@ -1,12 +1,12 @@
 /* <period-calendar>: the scrolling month grid that picks a date range. Its
    markup and data-* API are built and documented in period-calendar.js. */
 period-calendar {
-  /* Header height (52px):
+  /* Header height (56px):
        2 × body-compact-01-line-height   title, weekdays
-       + spacing-04                      title ↔ weekdays
+       + spacing-05                      title ↔ weekdays
        + spacing-02                      weekdays ↔ day grid */
   --cal-header-height: calc(
-    2 * var(--cds-body-compact-01-line-height) + var(--cds-spacing-04) +
+    2 * var(--cds-body-compact-01-line-height) + var(--cds-spacing-05) +
       var(--cds-spacing-02)
   );
   /* One column of the 7-day grid; cells are square */
@@ -61,7 +61,7 @@ period-calendar {
   display: grid;
   position: sticky;
   top: 0;
-  gap: var(--cds-spacing-04);
+  gap: var(--cds-spacing-05);
   z-index: 1;
   background-color: var(--app-layer-01);
   padding-block-end: var(--cds-spacing-02);

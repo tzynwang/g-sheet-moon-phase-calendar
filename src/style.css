@@ -55,12 +55,11 @@
   --cds-body-compact-01-line-height: 18px;
   --cds-heading-compact-01-font-weight: 600;
 
-  /* Spacing: Carbon scale, only the steps in use */
-  --cds-spacing-01: 2px;
-  --cds-spacing-02: 4px;
-  --cds-spacing-04: 12px;
-  --cds-spacing-05: 16px;
-  --cds-spacing-08: 40px;
+  /* Spacing: Carbon scale, one step per kind of relationship */
+  --cds-spacing-01: 2px; /* Hairline: between day circles */
+  --cds-spacing-02: 4px; /* Tight: parts read as one unit */
+  --cds-spacing-05: 16px; /* Default: insets, related blocks */
+  --cds-spacing-08: 40px; /* Section: heading, calendar, submit */
   /* Focus ring drawn inside the element's edge. Carbon has no token for this
      offset, so it is ours, built from its spacing step. */
   --app-focus-inset: calc(-1 * var(--cds-spacing-02));
@@ -157,7 +156,7 @@ button[type="submit"] {
   margin-top: var(--cds-spacing-05);
   border-radius: var(--app-radius-01);
   background-color: var(--app-notification-background-success);
-  padding-inline-start: 16px;
+  padding-inline-start: var(--cds-spacing-05);
   color: var(--app-text-primary);
   font-size: var(--cds-body-compact-01-font-size);
   line-height: var(--cds-body-compact-01-line-height);
