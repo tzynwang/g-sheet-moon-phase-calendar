@@ -66,19 +66,27 @@ The page is inlined into a single HTML file so that Apps Script can serve it wit
 
 ### Deploy
 
-[GitHub Actions](.github/workflows/deploy.yml) builds the project and uploads `dist/` with `clasp push --force`. What happens next depends on what you pushed:
+[GitHub Actions](.github/workflows/deploy.yml) builds the project and uploads `dist/` with `clasp push --force`. What happens next depends on how it started:
 
-| Push            | Result                                                            |
-| --------------- | ----------------------------------------------------------------- |
-| `master`        | Updates the test deployment (`/dev` URL). Production is unchanged |
-| Tag named `v-*` | Also publishes a new version to production (`/exec` URL)          |
+| Trigger                             | Result                                                            |
+| ----------------------------------- | ----------------------------------------------------------------- |
+| Push to `master`                    | Updates the test deployment (`/dev` URL). Production is unchanged |
+| **Run workflow** in the Actions tab | Also releases a new version to production (`/exec` URL)           |
 
 To release:
 
-```sh
-git tag v-<version>
-git push origin v-<version>
-```
+1. Run `/write-changelog` in Claude Code, then review the new entry in [CHANGELOG.md](CHANGELOG.md).
+2. Commit it and push `master`.
+3. On GitHub, open **Actions → Deploy Apps Script** and press **Run workflow**.
+
+[semantic-release](release.config.js) then picks the version from the commits since the last tag, updates `package.json` and pushes the `v-<version>` tag:
+
+| Commits since the last tag        | Version bump           |
+| --------------------------------- | ---------------------- |
+| Any with `!`, such as `[feat!] …` | Major: `1.2.3 → 2.0.0` |
+| Any `[feat]`                      | Minor: `1.2.3 → 1.3.0` |
+| Any `[fix]` or `[perf]`           | Patch: `1.2.3 → 1.2.4` |
+| Anything else                     | No release             |
 
 > [!WARNING]
 > Make changes in this repo, not in the Apps Script editor. Every push overwrites the code and manifest there.
