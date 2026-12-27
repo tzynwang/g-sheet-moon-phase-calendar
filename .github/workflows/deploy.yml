@@ -27,7 +27,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Empty when there was nothing to release
-      - run: echo "RELEASE_TAG=$(git tag --points-at HEAD --list 'v-*')" >> "$GITHUB_ENV"
+      - id: release
+        run: echo "tag=$(git tag --points-at HEAD --list 'v-*')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: dist
@@ -41,8 +42,9 @@ jobs:
           CLASP_JSON: ${{ secrets.CLASP_JSON }}
       - run: npx clasp push --force
         working-directory: dist
-      - if: github.event_name == 'workflow_dispatch' && env.RELEASE_TAG != ''
+      - if: github.event_name == 'workflow_dispatch' && steps.release.outputs.tag != ''
         run: npx clasp deploy -i "$DEPLOYMENT_ID" -d "$RELEASE_TAG"
         working-directory: dist
         env:
           DEPLOYMENT_ID: ${{ secrets.CLASP_DEPLOYMENT_ID }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
