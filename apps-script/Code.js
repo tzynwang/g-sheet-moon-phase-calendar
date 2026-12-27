@@ -160,15 +160,14 @@ function listTagged_(tag) {
 
 /**
  * Find the row whose column A is `key` and parse its "yyyy-MM-dd~yyyy-MM-dd" values (column B
- * onward, blanks skipped) into Map key -> {start, endExclusive} as yyyy-MM-dd.
+ * onward, blanks skipped) into Map key -> {start, endExclusive} as yyyy-MM-dd; throws if the row
+ * has no values.
  */
 function readRangeRow_(sheet, key) {
   const row = findRow_(sheet, key);
 
-  const lastCol = sheet.getLastColumn();
-  if (lastCol < 2) return new Map();
-  const cellValues = sheet
-    .getRange(row, 2, 1, lastCol - 1)
+  const [, ...cellValues] = sheet
+    .getRange(row, 1, 1, sheet.getLastColumn())
     .getDisplayValues()[0];
 
   const ranges = new Map();
@@ -185,6 +184,8 @@ function readRangeRow_(sheet, key) {
       const endExclusive = nextDay_(endInclusive);
       ranges.set(eventKey_(start, endExclusive), { start, endExclusive });
     });
+  // A blank row means a broken formula; syncing it would delete every event with this tag
+  if (ranges.size === 0) throw new Error(`No values in the ${key} row`);
   return ranges;
 }
 
