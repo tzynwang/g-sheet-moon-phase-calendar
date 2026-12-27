@@ -46,13 +46,6 @@ const { showNotification } = await import("/src/notification.js");
 showNotification({ status: "error", title: "Title", body: "Message" }); // or "success", "warning"
 ```
 
-| Command           | Purpose                                                      |
-| ----------------- | ------------------------------------------------------------ |
-| `npm run dev`     | Start the dev server, also reachable from your local network |
-| `npm run build`   | Build the complete Apps Script project into `dist/`          |
-| `npm run preview` | Serve the built page locally, still using the stubs          |
-| `npm run format`  | Fix ESLint, Stylelint and Prettier issues across the project |
-
 ### Build
 
 `npm run build` turns the repo into an Apps Script project:
@@ -66,7 +59,12 @@ The page is inlined into a single HTML file so that Apps Script can serve it wit
 
 ### Deploy
 
-[GitHub Actions](.github/workflows/deploy.yml) builds the project and uploads `dist/` with `clasp push --force`. What happens next depends on how it started:
+[GitHub Actions](.github/workflows/deploy.yml) builds the project and uploads `dist/` with `clasp push --force`.
+
+> [!WARNING]
+> Make changes in this repo, not in the Apps Script editor. Every push overwrites the code and manifest there.
+
+What happens after the upload depends on how the workflow started:
 
 | Trigger                             | Result                                                            |
 | ----------------------------------- | ----------------------------------------------------------------- |
@@ -87,9 +85,6 @@ To release:
 | Any `[feat]`                      | Minor: `1.2.3 → 1.3.0` |
 | Any `[fix]` or `[perf]`           | Patch: `1.2.3 → 1.2.4` |
 | Anything else                     | No release             |
-
-> [!WARNING]
-> Make changes in this repo, not in the Apps Script editor. Every push overwrites the code and manifest there.
 
 ## Data Flow & Architecture
 
