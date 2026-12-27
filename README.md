@@ -27,11 +27,11 @@ npm install
 npm run dev
 ```
 
-Outside Apps Script, [src/api.js](src/api.js) replaces the server with stubs:
+Under `npm run dev`, or on `localhost` as with `npm run preview`, [src/api.js](src/api.js) replaces the server with stubs. Anywhere else, a page opened outside Apps Script shows errors instead of pretending to save.
 
 - Each call takes 3 seconds, to simulate Apps Script latency.
 - Saving only logs to the browser console. The real sheet and calendar are never touched.
-- The stubs always succeed. To see error handling, make one throw.
+- The stubs always succeed. To see error handling, make one throw, or make `recordPeriod` return a `syncError` message.
 
 | Command           | Purpose                                                      |
 | ----------------- | ------------------------------------------------------------ |
@@ -90,27 +90,33 @@ flowchart TD
 **On page load**
 
 1. `doGet()` serves the page, with the form disabled and a moon loader showing.
-2. The page calls `getPeriodLength()`, which reads `PERIOD_LENGTH` from the sheet. If the call fails or the value isn't a positive number, the page uses 7 days.
+2. The page calls `getPeriodLength()`, which reads `PERIOD_LENGTH` from the sheet. If the call fails, takes over 30 seconds, or the value isn't a positive number, the page uses 7 days and shows a warning.
 3. The calendar preselects that many days starting today, and the form unlocks.
 
 **On save**
 
 1. `recordPeriod(start, end)` writes the range to the first empty row after the existing data in the `period` tab.
 2. `SpreadsheetApp.flush()` commits the write, so the formulas recalculate before the next read.
-3. `syncPeriodsToCalendar()` updates the calendar.
-4. The page shows a "Period saved" notification, or an alert if something failed.
+3. `syncPeriodsToCalendar()` updates the calendar. If it fails, the period is still saved, so the error is returned as `syncError` instead of thrown.
+4. The page shows one of three notifications:
+   - **Period saved:** the sheet and calendar are both up to date.
+   - **Saved, but calendar is out of date:** the sync failed. Don't save the period again.
+   - **Save not confirmed:** the call failed or took over 30 seconds. The period may still have been saved, so check the sheet before trying again.
+
+The rules for handling errors, and every message, are in [.claude/rules/errors.md](.claude/rules/errors.md).
 
 ### Where to find things
 
-| File                                                       | Responsibility                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------------- |
-| [index.html](index.html)                                   | Page markup, including the loader and notification                  |
-| [src/form.js](src/form.js)                                 | Page behavior: loading, submitting and notifications                |
-| [src/period-calendar.js](src/period-calendar.js)           | `<period-calendar>`, the date range picker, built as a form control |
-| [src/api.js](src/api.js)                                   | The only link to the server, plus the local stubs                   |
-| [src/date.js](src/date.js)                                 | Date helpers, all in local time                                     |
-| [src/style.css](src/style.css)                             | Page styles; the calendar and loader have their own files           |
-| [apps-script/Code.js](apps-script/Code.js)                 | All server code: serving the page, writing the sheet, syncing       |
-| [apps-script/appsscript.json](apps-script/appsscript.json) | Apps Script manifest: time zone, access and Calendar API            |
+| File                                                       | Responsibility                                                       |
+| ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| [index.html](index.html)                                   | Page markup, including the loader and notification                   |
+| [src/form.js](src/form.js)                                 | Page behavior: loading and submitting                                |
+| [src/notification.js](src/notification.js)                 | The notification, reporting problems, and catching unexpected errors |
+| [src/period-calendar.js](src/period-calendar.js)           | `<period-calendar>`, the date range picker, built as a form control  |
+| [src/api.js](src/api.js)                                   | The only link to the server, its time limit, and the local stubs     |
+| [src/date.js](src/date.js)                                 | Date helpers, all in local time                                      |
+| [src/style.css](src/style.css)                             | Page styles; the calendar and loader have their own files            |
+| [apps-script/Code.js](apps-script/Code.js)                 | All server code: serving the page, writing the sheet, syncing        |
+| [apps-script/appsscript.json](apps-script/appsscript.json) | Apps Script manifest: time zone, access and Calendar API             |
 
 To add a server call, define a function in `Code.js`, then add its wrapper and stub in `api.js`. Function names ending in `_` are private and can't be called from the page.
