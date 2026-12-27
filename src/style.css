@@ -48,10 +48,16 @@
   --app-hover-mix: light-dark(#000, #fff);
   --app-hover-amount: 6%;
 
-  /* Motion: Carbon productive, plus expressive for the notification's entrance */
-  --cds-duration-fast-01: 70ms; /* Micro-interactions such as button and toggle */
-  --cds-duration-fast-02: 110ms; /* Micro-interactions such as fade */
-  --cds-duration-moderate-02: 240ms; /* Expansion, system communication, toast */
+  /* Motion: Carbon productive, plus expressive for the notification's entrance.
+     Use a duration and an easing as one of these pairs:
+       fast-01      standard-productive   On hover: submit button, day circles
+       fast-02      entrance-productive   moon loader, calendar un-dimming
+       fast-02      exit-productive       moon loader, notification,
+                                          calendar dimming
+       moderate-02  entrance-expressive   notification */
+  --cds-duration-fast-01: 70ms;
+  --cds-duration-fast-02: 110ms;
+  --cds-duration-moderate-02: 240ms;
   --cds-easing-standard-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cds-easing-entrance-productive: cubic-bezier(0, 0, 0.38, 0.9);
   --cds-easing-exit-productive: cubic-bezier(0.2, 0, 1, 0.9);
