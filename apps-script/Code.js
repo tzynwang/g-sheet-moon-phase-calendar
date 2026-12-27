@@ -52,12 +52,11 @@ function doGet() {
 function getPeriodLength() {
   const sheet = getSheet_(CONFIG.DATA_SHEET_NAME);
   const row = findRow_(sheet, CONFIG.KEYS.PERIOD_LENGTH);
-  const value = sheet.getRange(row, 2).getValue();
-  const periodLength = Number(value);
-  // A blank cell reads as 0 and a formula error as NaN
-  if (!(periodLength >= 1))
+  const periodLength = sheet.getRange(row, 2).getValue();
+  // Blank, text, formula error and date cells aren't read as numbers
+  if (typeof periodLength !== "number" || !(periodLength > 0))
     throw new Error(
-      `Bad ${CONFIG.KEYS.PERIOD_LENGTH} value "${value}", expected 1 or more`,
+      `Bad ${CONFIG.KEYS.PERIOD_LENGTH} value "${periodLength}", expected a number greater than 0`,
     );
   return periodLength;
 }
