@@ -83,7 +83,10 @@ const filePrefix = createPlugin(
   },
 );
 
-/** The rules from .claude/rules/css.md and comments.md that a linter can check. */
+/**
+ * The CSS layout and comment rules a linter can check; .claude/rules/css.md and comments.md
+ * cover the rest.
+ */
 export default {
   ignoreFiles: ["dist/**", "src/preflight.css"],
   plugins: [
@@ -97,6 +100,8 @@ export default {
     "local/keyframes-last": true,
     "local/header-comment": true,
     "local/file-prefix": true,
+    // One rule per element; a grouped rule for shared styles counts as a different selector
+    "no-duplicate-selectors": true,
     // Nest only the parent's states (`&[…]`, `&:…`) and pseudo-elements (`&::…`)
     "selector-nested-pattern": [
       "^&[:\\[]",
