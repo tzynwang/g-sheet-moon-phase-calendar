@@ -105,6 +105,10 @@ flowchart TD
 
 The rules for handling errors, and every message, are in [.claude/rules/errors.md](.claude/rules/errors.md).
 
+### Design
+
+The app follows IBM's [Carbon Design System](https://carbondesignsystem.com/) for how the UI works, such as token roles, spacing and states. It has its own warmer, softer look, because Carbon's is made for enterprise tools. [.claude/rules/design.md](.claude/rules/design.md) says which side decides what, and how to add a style.
+
 ### Where to find things
 
 | File                                                       | Responsibility                                                       |

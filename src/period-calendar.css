@@ -1,5 +1,9 @@
 /* <period-calendar>: the scrolling month grid that picks a date range. Its
-   markup and data-* API are built and documented in period-calendar.js. */
+   markup and data-* API are built and documented in period-calendar.js.
+
+   Colour roles and day states follow Carbon's date picker; the look is the app's.
+   The start and end are both filled circles joined by a strip, where Carbon
+   outlines the end day. Today is a dashed ring, where Carbon colours its number. */
 period-calendar {
   /* Header height (56px):
        2 × body-compact-01-line-height   title, weekdays
@@ -137,7 +141,7 @@ period-calendar {
 
   &::after {
     outline-color: var(--cal-ring);
-    outline-offset: var(--app-focus-inset);
+    outline-offset: var(--app-focus-offset);
   }
 
   &:hover:not(:disabled)::before {
@@ -146,17 +150,17 @@ period-calendar {
 
   &[data-today]::after {
     outline-style: dashed;
-    outline-width: 1px;
+    outline-width: var(--app-focus-width);
   }
 
   &:focus-visible {
     /* Hide the native ring; the circle replaces it. Transparent, not
        `none`, so forced-colors mode still paints a ring. */
-    outline: 1px solid transparent;
+    outline: var(--app-focus-width) solid transparent;
 
     &::after {
       outline-style: solid;
-      outline-width: 1px;
+      outline-width: var(--app-focus-width);
     }
   }
 
@@ -197,10 +201,10 @@ period-calendar {
   &[data-start],
   &[data-end] {
     --cal-day-fg: var(--cds-text-on-color);
-    --cal-circle: var(--app-button-primary);
-    --cal-circle-hover: var(--app-button-primary-hover);
-    /* Today's and focus rings sit on the primary circle: use the inset colour */
-    --cal-ring: var(--cds-focus-inset);
+    --cal-circle: var(--app-background-brand);
+    --cal-circle-hover: var(--app-background-brand-hover);
+    /* Today's and focus rings sit on the filled circle: use the inset colour */
+    --cal-ring: var(--app-focus-inset);
 
     font-weight: var(--cds-heading-compact-01-font-weight);
 

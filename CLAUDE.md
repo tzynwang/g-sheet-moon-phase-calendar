@@ -1,4 +1,4 @@
 - Choose simplicity over generality; skip extra accessibility work
 - Optimize code for human readers, keep related code together, follow SOLID
 - Beyond .claude/rules, comment only business logic that needs explaining
-- Visual/UX decisions: check and follow IBM Carbon docs; state and justify deviations
+- Visual/UX decisions: Carbon decides how it works, the app decides how it feels; follow `.claude/rules/design.md`
