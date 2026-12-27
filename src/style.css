@@ -156,6 +156,7 @@ button[type="submit"] {
 .notification {
   display: grid;
   grid-template-columns: 1fr max-content;
+  align-items: start;
   margin-top: var(--cds-spacing-05);
   border-radius: var(--app-radius-01);
   background-color: var(--notification-background);
@@ -192,27 +193,15 @@ button[type="submit"] {
   font-weight: var(--cds-heading-compact-01-font-weight);
 }
 
-/* FIXME: btn isn't centered when text goes long, re-design the layout */
 .notification-close {
   display: grid;
   place-items: center;
-  transition: background-color var(--cds-duration-fast-01)
-    var(--cds-easing-standard-productive);
   cursor: pointer;
   border-radius: var(--app-radius-01);
-  width: 48px;
-  height: 48px;
+  padding: var(--cds-spacing-05);
 
   &:focus-visible {
     outline: 1px solid var(--app-focus);
     outline-offset: var(--app-focus-inset);
-  }
-
-  &:hover {
-    background-color: color-mix(
-      in oklab,
-      var(--notification-background),
-      var(--app-hover-mix) var(--app-hover-amount)
-    );
   }
 }
