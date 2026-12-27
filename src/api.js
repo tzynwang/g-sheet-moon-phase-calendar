@@ -7,12 +7,25 @@ const DEV_DELAY_MS = 3_000;
 const devDelay = () =>
   new Promise((resolve) => setTimeout(resolve, DEV_DELAY_MS));
 
+/** Failure to simulate: `?stub=length-error`, `save-error` or `sync-error` in the URL. */
+const stubFailure = new URLSearchParams(location.search).get("stub");
+
 /** Stand-ins for the Apps Script functions used in local dev. */
 const devStubs = {
-  getPeriodLength: () => 7,
+  getPeriodLength: () => {
+    if (stubFailure === "length-error") {
+      throw new Error("Simulated length error.");
+    }
+    return 7;
+  },
   recordPeriod: (start, end) => {
     console.log("recordPeriod (local dev)", start, end);
-    return { syncError: null };
+    if (stubFailure === "save-error") {
+      throw new Error("Simulated save error.");
+    }
+    return {
+      syncError: stubFailure === "sync-error" ? "Simulated sync error." : null,
+    };
   },
 };
 

@@ -31,7 +31,20 @@ Under `npm run dev`, or on `localhost` as with `npm run preview`, [src/api.js](s
 
 - Each call takes 3 seconds, to simulate Apps Script latency.
 - Saving only logs to the browser console. The real sheet and calendar are never touched.
-- The stubs always succeed. To see error handling, make one throw, or make `recordPeriod` return a `syncError` message.
+- The stubs succeed by default. To see error handling, add `?stub=` to the URL:
+
+| URL                   | When    | Notification                       |
+| --------------------- | ------- | ---------------------------------- |
+| `/?stub=length-error` | On load | Using default length               |
+| `/?stub=sync-error`   | On save | Saved, but calendar is out of date |
+| `/?stub=save-error`   | On save | Save not confirmed                 |
+
+To check only how the notification looks, call it from the browser console under `npm run dev`:
+
+```js
+const { showNotification } = await import("/src/notification.js");
+showNotification({ status: "error", title: "Title", body: "Message" }); // or "success", "warning"
+```
 
 | Command           | Purpose                                                      |
 | ----------------- | ------------------------------------------------------------ |
