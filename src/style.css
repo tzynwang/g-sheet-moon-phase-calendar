@@ -48,12 +48,14 @@
   --app-hover-mix: light-dark(#000, #fff);
   --app-hover-amount: 6%;
 
-  /* Motion: Carbon productive */
+  /* Motion: Carbon productive, plus expressive for the notification's entrance */
   --cds-duration-fast-01: 70ms; /* Micro-interactions such as button and toggle */
   --cds-duration-fast-02: 110ms; /* Micro-interactions such as fade */
+  --cds-duration-moderate-02: 240ms; /* Expansion, system communication, toast */
   --cds-easing-standard-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
   --cds-easing-entrance-productive: cubic-bezier(0, 0, 0.38, 0.9);
   --cds-easing-exit-productive: cubic-bezier(0.2, 0, 1, 0.9);
+  --cds-easing-entrance-expressive: cubic-bezier(0, 0, 0.3, 1);
 
   /* Type: Carbon productive; heading-compact-01 is body-compact-01's size and
      line height at its own weight */
@@ -163,11 +165,14 @@ button[type="submit"] {
 
 /* Carbon's inline notification, with two deviations. It sits below the form, not
    above the content, so the calendar doesn't jump. It has no status icon or left
-   border, because the title already states the status. */
+   border, because the title already states the status. Carbon doesn't animate it;
+   the fade follows its motion guidance: expressive in, quick and productive out. */
 .notification {
   display: grid;
   grid-template-columns: 1fr max-content;
   align-items: start;
+  transition: opacity var(--cds-duration-moderate-02)
+    var(--cds-easing-entrance-expressive);
   margin-top: var(--cds-spacing-05);
   border-radius: var(--app-radius-01);
   background-color: var(--notification-background);
@@ -175,6 +180,18 @@ button[type="submit"] {
   color: var(--app-text-primary);
   font-size: var(--cds-body-compact-01-font-size);
   line-height: var(--cds-body-compact-01-line-height);
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  /* Disappearing: exit easing; display waits for the fade to finish */
+  &[hidden] {
+    opacity: 0;
+    transition:
+      opacity var(--cds-duration-fast-02) var(--cds-easing-exit-productive),
+      display var(--cds-duration-fast-02) allow-discrete;
+  }
 
   &[data-status="success"] {
     --notification-background: var(--app-notification-background-success);
