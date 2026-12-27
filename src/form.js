@@ -23,6 +23,7 @@ const toggleSubmit = () => {
 
 /** Set the default range from the period length, then unlock the fieldset and calendar. */
 const initialize = async () => {
+  // FIXME: the error is dropped, so a bad PERIOD_LENGTH looks like a real 7-day length
   const periodLength = await getPeriodLength().catch(
     () => DEFAULT_PERIOD_LENGTH,
   );

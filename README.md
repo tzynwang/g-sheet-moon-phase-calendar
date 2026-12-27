@@ -90,7 +90,7 @@ flowchart TD
 **On page load**
 
 1. `doGet()` serves the page, with the form disabled and a moon loader showing.
-2. The page calls `getPeriodLength()`, which reads `PERIOD_LENGTH` from the sheet. If the call fails, the page uses 7 days.
+2. The page calls `getPeriodLength()`, which reads `PERIOD_LENGTH` from the sheet. If the call fails or the value is below 1, the page uses 7 days.
 3. The calendar preselects that many days starting today, and the form unlocks.
 
 **On save**

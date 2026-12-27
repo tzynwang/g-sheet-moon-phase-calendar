@@ -52,7 +52,14 @@ function doGet() {
 function getPeriodLength() {
   const sheet = getSheet_(CONFIG.DATA_SHEET_NAME);
   const row = findRow_(sheet, CONFIG.KEYS.PERIOD_LENGTH);
-  return Number(sheet.getRange(row, 2).getValue());
+  const value = sheet.getRange(row, 2).getValue();
+  const periodLength = Number(value);
+  // A blank cell reads as 0 and a formula error as NaN
+  if (!(periodLength >= 1))
+    throw new Error(
+      `Bad ${CONFIG.KEYS.PERIOD_LENGTH} value "${value}", expected 1 or more`,
+    );
+  return periodLength;
 }
 
 function recordPeriod(start, end) {
