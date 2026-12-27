@@ -33,6 +33,9 @@
   --cds-focus-inset: #ffffff;
   /* The selected layer's lightness and strength, turned to a moss green */
   --app-notification-background-success: light-dark(#d9e6d3, #2b3b22);
+  /* The same, turned to amber and to a red pinker than the terracotta */
+  --app-notification-background-warning: light-dark(#f6e5b8, #453512);
+  --app-notification-background-error: light-dark(#f8d3d6, #55232a);
 
   /* Hover: one mix rule in place of Carbon's per-layer *-hover tokens. The
      colour underneath gets darker on light and lighter on dark, as in Carbon,
@@ -148,24 +151,49 @@ button[type="submit"] {
   }
 }
 
+/* Carbon's inline notification, with two deviations. It sits below the form, not
+   above the content, so the calendar doesn't jump. It has no status icon or left
+   border, because the title already states the status. */
 .notification {
   display: grid;
-  grid-template-columns: max-content 1fr max-content;
-  align-items: center;
-  gap: var(--cds-spacing-02);
+  grid-template-columns: 1fr max-content;
   margin-top: var(--cds-spacing-05);
   border-radius: var(--app-radius-01);
-  background-color: var(--app-notification-background-success);
+  background-color: var(--notification-background);
   padding-inline-start: var(--cds-spacing-05);
   color: var(--app-text-primary);
   font-size: var(--cds-body-compact-01-font-size);
   line-height: var(--cds-body-compact-01-line-height);
+
+  &[data-status="success"] {
+    --notification-background: var(--app-notification-background-success);
+  }
+
+  &[data-status="warning"] {
+    --notification-background: var(--app-notification-background-warning);
+  }
+
+  &[data-status="error"] {
+    --notification-background: var(--app-notification-background-error);
+  }
+}
+
+/* A short body sits beside the title, a long one wraps below it. Centred against
+   the close button while on one line. */
+.notification-text {
+  display: flex;
+  column-gap: var(--cds-spacing-02);
+  flex-wrap: wrap;
+  align-self: center;
+  padding-block: var(--cds-spacing-02);
+  overflow-wrap: anywhere; /* Error messages can hold long IDs and URLs */
 }
 
 .notification-title {
   font-weight: var(--cds-heading-compact-01-font-weight);
 }
 
+/* FIXME: btn isn't centered when text goes long, re-design the layout */
 .notification-close {
   display: grid;
   place-items: center;
@@ -184,7 +212,7 @@ button[type="submit"] {
   &:hover {
     background-color: color-mix(
       in oklab,
-      var(--app-notification-background-success),
+      var(--notification-background),
       var(--app-hover-mix) var(--app-hover-amount)
     );
   }

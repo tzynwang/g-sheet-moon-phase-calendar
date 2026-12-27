@@ -9,7 +9,7 @@ const devStubs = {
   getPeriodLength: () => 7,
   recordPeriod: (start, end) => {
     console.log("recordPeriod (local dev)", start, end);
-    return null;
+    return { syncError: null };
   },
 };
 
@@ -33,6 +33,9 @@ const callServer = async (name, ...args) => {
 export const getPeriodLength = async () =>
   Number(await callServer("getPeriodLength"));
 
-/** Write the period to the period sheet, then sync the calendar. */
+/**
+ * Write the period to the period sheet, then sync the calendar. Resolves once the period is
+ * saved; syncError is the error message if the sync failed, else null.
+ */
 export const recordPeriod = (start, end) =>
   callServer("recordPeriod", start, end);

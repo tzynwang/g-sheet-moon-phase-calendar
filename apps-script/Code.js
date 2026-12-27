@@ -6,7 +6,8 @@
  *
  * - doGet(): serves the built page.
  * - getPeriodLength(): PERIOD_LENGTH from the data sheet.
- * - recordPeriod(start, end): appends the period, then calls syncPeriodsToCalendar.
+ * - recordPeriod(start, end): appends the period, then calls syncPeriodsToCalendar. Returns
+ *   {syncError}: the error message if the sync failed, else null.
  *
  * Run from the script editor (bottom of the file):
  *
@@ -68,11 +69,12 @@ function recordPeriod(start, end) {
   SpreadsheetApp.flush();
   try {
     syncPeriodsToCalendar();
+    return { syncError: null };
   } catch (err) {
-    // The row is already written, so tell the user not to submit again and create a duplicate
-    throw new Error(
-      `Saved to sheet, but calendar sync failed: ${err.message || err}`,
-    );
+    // Returned, not thrown: the row is already written, so the save itself succeeded.
+    // Logged here because Apps Script only logs errors that are thrown.
+    console.error(err.stack);
+    return { syncError: err.message };
   }
 }
 

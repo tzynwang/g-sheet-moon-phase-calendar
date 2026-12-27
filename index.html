@@ -65,8 +65,10 @@
       </form>
       <!-- TODO: add hidden animation -->
       <div class="notification" hidden>
-        <p class="notification-title">Period saved</p>
-        <p class="notification-period"></p>
+        <div class="notification-text">
+          <p class="notification-title"></p>
+          <p class="notification-body"></p>
+        </div>
         <button class="notification-close" type="button">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -82,6 +84,9 @@
         </button>
       </div>
     </main>
+    <!-- Before main.js, to catch its startup errors; an import there would be
+         sorted out of place -->
+    <script type="module" src="/src/notification.js"></script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
